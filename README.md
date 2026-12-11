@@ -29,7 +29,7 @@
 
 ### المنصات المدعومة
 
-- **Linux** (`tar.gz`, `.deb`, `.rpm`, `.AppImage`)
+- **Linux** (`tar.gz`, `.deb`, `.rpm`, `.pkg.tar.zst`, `.AppImage`)
 - **Android** (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` بمحاذاة صفحات 16KB)
 - **Windows** & **macOS** & **iOS**
 - **Web** (`WebAssembly` / `Web Worker`)
@@ -49,7 +49,7 @@ flutter analyze && flutter test
 # بناء نسخة لينكس النهائية
 flutter build linux --release
 
-# توليد حزم لينكس محلياً (.tar.gz / .deb / .rpm / .AppImage)
+# توليد حزم لينكس محلياً (.tar.gz / .deb / .rpm / .pkg.tar.zst / .AppImage)
 ./scripts/build_linux_packages.sh
 
 # بناء نسخ الويب وأندرويد
@@ -77,7 +77,7 @@ flutter build apk --debug
 
 ### Supported Platforms
 
-- **Linux** (`tar.gz`, `.deb`, `.rpm`, `.AppImage`)
+- **Linux** (`tar.gz`, `.deb`, `.rpm`, `.pkg.tar.zst`, `.AppImage`)
 - **Android** (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`, 16KB ELF page-aligned)
 - **Windows**, **macOS**, **iOS**
 - **Web** (`WebAssembly` / `Web Worker`)
@@ -97,7 +97,7 @@ flutter analyze && flutter test
 # Build Linux release bundle
 flutter build linux --release
 
-# Build local Linux packages (.tar.gz / .deb / .rpm / .AppImage)
+# Build local Linux packages (.tar.gz / .deb / .rpm / .pkg.tar.zst / .AppImage)
 ./scripts/build_linux_packages.sh
 
 # Build Web & Android targets

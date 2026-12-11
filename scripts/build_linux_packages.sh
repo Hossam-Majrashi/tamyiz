@@ -160,6 +160,50 @@ EOF
     "$APPDIR" "$OUT_DIR/Tamyiz-${VERSION}-${ARCH_RPM}.AppImage"
 fi
 
+# 5. Arch Linux package (.pkg.tar.zst)
+if command -v makepkg >/dev/null 2>&1; then
+  echo "==> Creating Arch Linux package (.pkg.tar.zst)..."
+  ARCH_STAGE="$WORK_DIR/archpkg"
+  mkdir -p "$ARCH_STAGE"
+  cp "$OUT_DIR/${APP_NAME}-${VERSION}-linux-x64.tar.gz" "$ARCH_STAGE/"
+  cp "$ROOT_DIR/assets/icon.svg" "$ARCH_STAGE/"
+
+  cat > "$ARCH_STAGE/PKGBUILD" <<EOF
+pkgname=$APP_NAME
+pkgver=$VERSION
+pkgrel=1
+pkgdesc="Tamyiz - Local Media Studio (Compare, Laqtat, Cover Editor)"
+arch=('x86_64')
+url="https://github.com/Hossam-Majrashi/tamyiz"
+license=('MIT')
+depends=('gtk3' 'gcc-libs' 'glibc')
+options=('!strip' '!debug')
+source=("${APP_NAME}-${VERSION}-linux-x64.tar.gz" "icon.svg")
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  cd "\${srcdir}/${APP_NAME}-${VERSION}-linux-x64"
+  install -dm755 "\${pkgdir}/opt/$APP_NAME"
+  cp -a ./* "\${pkgdir}/opt/$APP_NAME/"
+  install -dm755 "\${pkgdir}/usr/bin"
+  ln -s "/opt/$APP_NAME/$APP_NAME" "\${pkgdir}/usr/bin/$APP_NAME"
+  install -Dm644 "\${pkgdir}/opt/$APP_NAME/${APP_NAME}.desktop" \
+    "\${pkgdir}/usr/share/applications/${APP_NAME}.desktop"
+  install -Dm644 "\${pkgdir}/opt/$APP_NAME/${APP_NAME}.png" \
+    "\${pkgdir}/usr/share/icons/hicolor/256x256/apps/${APP_NAME}.png"
+  install -Dm644 "\${srcdir}/icon.svg" \
+    "\${pkgdir}/usr/share/icons/hicolor/scalable/apps/${APP_NAME}.svg"
+  install -Dm644 "\${pkgdir}/opt/$APP_NAME/LICENSE" \
+    "\${pkgdir}/usr/share/licenses/$APP_NAME/LICENSE"
+}
+EOF
+
+  (
+    cd "$ARCH_STAGE"
+    PKGDEST="$OUT_DIR" PKGEXT=".pkg.tar.zst" makepkg --nodeps --noconfirm -f
+  )
+fi
+
 echo "==> Generating SHA256SUMS.txt..."
 (cd "$OUT_DIR" && sha256sum * > SHA256SUMS.txt)
 

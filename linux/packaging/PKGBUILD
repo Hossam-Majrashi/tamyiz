@@ -1,0 +1,29 @@
+# Maintainer: حسام حسن مجرشي <Hossam.Majrashi@gmail.com>
+pkgname=tamyiz
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Local media studio: Video Quality Compare, Laqtat Frame Grid, and lossless Cover & Metadata Editor"
+arch=('x86_64')
+url="https://github.com/Hossam-Majrashi/tamyiz"
+license=('MIT')
+depends=('gtk3' 'gcc-libs' 'glibc')
+options=('!strip' '!debug')
+source=("${pkgname}-${pkgver}-linux-x64.tar.gz::${url}/releases/download/v${pkgver}/${pkgname}-${pkgver}-linux-x64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "${srcdir}/${pkgname}-${pkgver}-linux-x64"
+
+  install -dm755 "${pkgdir}/opt/${pkgname}"
+  cp -a ./* "${pkgdir}/opt/${pkgname}/"
+
+  install -dm755 "${pkgdir}/usr/bin"
+  ln -s "/opt/${pkgname}/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+
+  install -Dm644 "${pkgdir}/opt/${pkgname}/${pkgname}.desktop" \
+    "${pkgdir}/usr/share/applications/${pkgname}.desktop"
+  install -Dm644 "${pkgdir}/opt/${pkgname}/${pkgname}.png" \
+    "${pkgdir}/usr/share/icons/hicolor/256x256/apps/${pkgname}.png"
+  install -Dm644 "${pkgdir}/opt/${pkgname}/LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
