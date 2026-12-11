@@ -38,13 +38,13 @@ void main() {
       final sidebarTopLeft = tester.getTopLeft(sidebarFinder);
       expect(sidebarTopLeft.dx, greaterThanOrEqualTo(1040));
 
-      // App title, home heading, and all 3 tool open buttons
+      // App title, home heading, and all 4 tool open buttons
       expect(find.text(AppStrings.appName), findsOneWidget);
       expect(find.text(AppStrings.homeTitle), findsOneWidget);
-      expect(find.text(AppStrings.openTool), findsNWidgets(3));
+      expect(find.text(AppStrings.openTool), findsNWidgets(4));
 
       // Navigate to Cover Editor via its card button
-      await tester.tap(find.text(AppStrings.openTool).last);
+      await tester.tap(find.text(AppStrings.openTool).at(2));
       await tester.pumpAndSettle();
       expect(
         find.text('اختر ملف صوت أو فيديو لتعديل غلافه وبياناته'),
@@ -88,11 +88,12 @@ void main() {
       expect(find.text(AppStrings.appName), findsOneWidget);
       expect(find.text(AppStrings.homeTitle), findsOneWidget);
 
-      // All 5 bottom nav destinations exist
+      // All 6 bottom nav destinations exist
       expect(find.text(AppStrings.navHome), findsOneWidget);
       expect(find.text(AppStrings.navCompareShort), findsOneWidget);
       expect(find.text(AppStrings.navLaqtat), findsWidgets);
       expect(find.text(AppStrings.navCoverEditorShort), findsOneWidget);
+      expect(find.text(AppStrings.navDeepSearchShort), findsOneWidget);
       expect(find.text(AppStrings.navSettings), findsOneWidget);
 
       // Bottom nav height meets >= 44px touch target requirement

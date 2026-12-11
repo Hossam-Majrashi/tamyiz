@@ -2,10 +2,10 @@
   <img src="assets/icon.svg" alt="tamyiz Icon" width="84" height="84" />
   <h1>تمييز — tamyiz</h1>
   <p dir="rtl">
-    <strong>استوديو وسائط محلي يجمع مقارنة جودة الفيديو، واستخراج شبكة اللقطات، ومحرر الأغلفة وبيانات الوسائط بدون رفع أي ملفات.</strong>
+    <strong>استوديو وسائط وملفات محلي يجمع مقارنة جودة الفيديو، واستخراج شبكة اللقطات، ومحرر الأغلفة، والبحث الشامل داخل المجلدات والملفات بدون رفع أي بيانات.</strong>
   </p>
   <p>
-    <strong>Privacy-first local media studio uniting Video Quality Compare, Laqtat Frame Grid, and Cover &amp; Metadata Editor in one native app.</strong>
+    <strong>Privacy-first local studio uniting Video Quality Compare, Laqtat Frame Grid, Cover &amp; Metadata Editor, and Arabic-normalized Deep Search in one native app.</strong>
   </p>
 </div>
 
@@ -24,6 +24,7 @@
 - **مقارنة الجودة (Video Quality Compare):** فحص فيديوهين في اللحظات نفسها وقياس الحدة (Laplacian)، والتكتل (8×8 Blocking)، والدقة الفعلية وكشف الترقية الوهمية (Upscaling)، ومعدل البت والترميز وFPS، مع حكم نهائي ونسبة ثقة وأهم 3 أسباب رقمية، إضافةً لمعاينة بصرية بأربعة أوضاع (`جنباً لجنب`، `سلايدر`، `تبديل A/B`، `خريطة الفرق`) وتكبير متزامن ببكسلات حقيقية فوق `2x`.
 - **لقطات (Laqtat):** استخراج 4 أو 8 أو 16 لقطة متباعدة بانتظام مع الطوابع الزمنية وعرضها في شبكة قابلة لإعادة التوليد (`R`) مع اختيار الجودة وتصديرها في صورة واحدة (`PNG` أو `JPG`).
 - **محرر الأغلفة (Cover Editor):** استعراض صورة الغلاف وتبديل وضع العرض (احتواء كامل / ملء الإطار)، واختيار غلاف جديد أو تنزيله أو حذفه، وتعديل حقول `Title` و`Artist` و`Album` والحفظ بدون إعادة ترميز لملفات الصوت والفيديو (`MP3`, `M4A`, `FLAC`, `MP4`, `MKV`)، مع التقاط إطار مباشر من الفيديو كغلاف.
+- **البحث الشامل (Deep Search):** اختيار مجلد والبحث داخله في أسماء المجلدات وأسماء الملفات ومحتوى الملفات بمختلف صيغها، مع مطابقة ذكية للعربية (توحيد `أ/إ/آ` مع `ا` و`ة` مع `ه` وتجاهل التشكيل)، وإمكانية فتح موقع المجلد بالنقر المزدوج.
 - **واجهة ثنائية اللغة (عربي / إنجليزي):** تبديل مباشر من الإعدادات بين العربية (`RTL`) والإنجليزية (`LTR`) مع وضع داكن موحد.
 - **خصوصية كاملة 100%:** جميع العمليات محلية عبر منتقي ملفات النظام دون أي رفع أو أذونات تخزين.
 
@@ -72,6 +73,7 @@ flutter build apk --debug
 - **Video Quality Compare:** Samples matching timestamps across two videos to evaluate luma sharpness, 8×8 compression blocking, effective vs. upscaled resolution, bitrate, codec, and FPS—delivering a weighted verdict with 3 numeric reasons, metrics table, and a 4-mode visual inspector (Side-by-Side, Wipe Slider, A/B Toggle, Diff Heatmap) with synced zoom/pan and `FilterQuality.none` above `2x`.
 - **Laqtat (Contact Sheet):** Extracts 4, 8, or 16 evenly spaced frames with timestamps, lets you switch grid quality or regenerate (`R`), and exports the contact sheet as a single `PNG` or `JPG` image.
 - **Cover Editor:** Inspects, replaces, downloads, or removes cover art (with Contain/Fill preview), edits `Title`, `Artist`, and `Album` metadata, and writes changes without re-encoding for `MP3`, `M4A`, `FLAC`, `MP4`, and `MKV` files—including a frame-capture slider for video files.
+- **Deep Search:** Pick a folder and search recursively across folder names, filenames, and file contents with smart Arabic normalization (`أ/إ/آ → ا`, `ة → ه`, diacritic stripping), category filters, and double-click to open the containing folder.
 - **Bilingual UI (AR / EN):** Instant toggle in Settings between Arabic (`RTL`) and English (`LTR`) in a focused dark workspace.
 - **100% Local & Private:** Uses system file pickers with zero storage permissions and zero external uploads.
 

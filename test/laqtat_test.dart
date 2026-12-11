@@ -10,6 +10,7 @@ import 'package:tamyiz/core/navigation/app_route.dart';
 import 'package:tamyiz/features/compare/models/compare_models.dart';
 import 'package:tamyiz/features/cover_editor/models/cover_editor_models.dart';
 import 'package:tamyiz/features/cover_editor/services/cover_editor_controller.dart';
+import 'package:tamyiz/features/deep_search/models/deep_search_models.dart';
 import 'package:tamyiz/features/laqtat/models/laqtat_models.dart';
 import 'package:tamyiz/platform/media_engine.dart';
 import 'package:tamyiz/platform/platform_info.dart';
@@ -152,6 +153,25 @@ class _FakeLaqtatEngine implements MediaEngine {
     lastSavedFileName = suggestedFileName;
     return true;
   }
+
+  @override
+  Future<PickedSearchFolder?> pickSearchFolder() async => null;
+
+  @override
+  Stream<DeepSearchProgressEvent> deepSearchDirectory({
+    required String jobId,
+    required String rootDir,
+    required String query,
+  }) =>
+      const Stream.empty();
+
+  @override
+  Future<bool> openFolderLocation({
+    required String targetPath,
+    required String parentDir,
+    required bool isDirectory,
+  }) async =>
+      true;
 
   @override
   Future<void> cancelJob(String jobId) async {

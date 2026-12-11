@@ -68,6 +68,12 @@ class AppSidebar extends StatelessWidget {
             selected: activeRoute == AppRoute.coverEditor,
             onTap: () => onSelectRoute(AppRoute.coverEditor),
           ),
+          const SizedBox(height: 4),
+          _SidebarItem(
+            route: AppRoute.deepSearch,
+            selected: activeRoute == AppRoute.deepSearch,
+            onTap: () => onSelectRoute(AppRoute.deepSearch),
+          ),
           const Spacer(),
           _SidebarItem(
             route: AppRoute.settings,

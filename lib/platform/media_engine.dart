@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
+import '../features/deep_search/models/deep_search_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
 import 'media_engine_stub.dart'
     if (dart.library.io) 'media_engine_native.dart'
@@ -86,6 +87,20 @@ abstract class MediaEngine {
   Future<bool> saveExportedBytes({
     required String suggestedFileName,
     required Uint8List bytes,
+  });
+
+  Future<PickedSearchFolder?> pickSearchFolder();
+
+  Stream<DeepSearchProgressEvent> deepSearchDirectory({
+    required String jobId,
+    required String rootDir,
+    required String query,
+  });
+
+  Future<bool> openFolderLocation({
+    required String targetPath,
+    required String parentDir,
+    required bool isDirectory,
   });
 
   Future<void> cancelJob(String jobId);

@@ -10,6 +10,7 @@ enum AppRoute {
   compare,
   laqtat,
   coverEditor,
+  deepSearch,
   settings;
 
   String get sidebarLabel => switch (this) {
@@ -17,6 +18,7 @@ enum AppRoute {
     AppRoute.compare => AppStrings.navCompareFull,
     AppRoute.laqtat => AppStrings.navLaqtat,
     AppRoute.coverEditor => AppStrings.navCoverEditorFull,
+    AppRoute.deepSearch => AppStrings.navDeepSearchFull,
     AppRoute.settings => AppStrings.navSettings,
   };
 
@@ -25,6 +27,7 @@ enum AppRoute {
     AppRoute.compare => AppStrings.navCompareShort,
     AppRoute.laqtat => AppStrings.navLaqtat,
     AppRoute.coverEditor => AppStrings.navCoverEditorShort,
+    AppRoute.deepSearch => AppStrings.navDeepSearchShort,
     AppRoute.settings => AppStrings.navSettings,
   };
 
@@ -33,6 +36,7 @@ enum AppRoute {
     AppRoute.compare => AppStrings.compareDescription,
     AppRoute.laqtat => AppStrings.laqtatDescription,
     AppRoute.coverEditor => AppStrings.coverEditorDescription,
+    AppRoute.deepSearch => AppStrings.deepSearchDescription,
     AppRoute.settings => AppStrings.settingsSubtitle,
   };
 
@@ -41,13 +45,15 @@ enum AppRoute {
     AppRoute.compare => AppColors.compareAccent,
     AppRoute.laqtat => AppColors.laqtatAccent,
     AppRoute.coverEditor => AppColors.coverEditorAccent,
+    AppRoute.deepSearch => AppColors.deepSearchAccent,
     AppRoute.settings => AppColors.mutedText,
   };
 
   bool get isTool =>
       this == AppRoute.compare ||
       this == AppRoute.laqtat ||
-      this == AppRoute.coverEditor;
+      this == AppRoute.coverEditor ||
+      this == AppRoute.deepSearch;
 }
 
 /// Manages active route selection and navigation back to home.

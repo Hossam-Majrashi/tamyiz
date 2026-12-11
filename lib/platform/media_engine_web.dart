@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:math' as math;
@@ -10,6 +11,7 @@ import 'package:web/web.dart' as web;
 
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
+import '../features/deep_search/models/deep_search_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
 import 'media_engine.dart';
 
@@ -18,6 +20,8 @@ MediaEngine createPlatformMediaEngine() => WebMediaEngine();
 class WebMediaEngine implements MediaEngine {
   web.Worker? _worker;
   final Map<String, _PendingWorkerCall> _pending = {};
+  final Map<String, List<web.File>> _pickedWebFolders = {};
+  final Set<String> _cancelledSearchJobs = {};
   int _seq = 0;
 
   @override
@@ -832,6 +836,7 @@ class WebMediaEngine implements MediaEngine {
 
   @override
   Future<void> cancelJob(String jobId) async {
+    _cancelledSearchJobs.add(jobId);
     final worker = _worker;
     if (worker == null) return;
     for (final suffix in ['', '_v1', '_v2']) {
@@ -1084,7 +1089,7 @@ class WebMediaEngine implements MediaEngine {
     return bd!.buffer.asUint8List();
   }
 
-  Future<(int, int)> _decodeDimensions(Uint8List bytes) async {
+    Future<(int, int)> _decodeDimensions(Uint8List bytes) async {
     try {
       final codec = await ui.instantiateImageCodec(bytes);
       final frame = await codec.getNextFrame();
@@ -1096,6 +1101,210 @@ class WebMediaEngine implements MediaEngine {
     } catch (_) {
       return (0, 0);
     }
+  }
+
+  @override
+  Future<PickedSearchFolder?> pickSearchFolder() async {
+    final completer = Completer<PickedSearchFolder?>();
+    final input =
+        web.document.createElement('input') as web.HTMLInputElement;
+    input.type = 'file';
+    input.multiple = true;
+    input.setAttribute('webkitdirectory', '');
+    input.setAttribute('directory', '');
+    input.style.display = 'none';
+
+    void finish(PickedSearchFolder? folder) {
+      input.remove();
+      if (!completer.isCompleted) {
+        completer.complete(folder);
+      }
+    }
+
+    input.onchange = ((web.Event _) {
+      final fileList = input.files;
+      if (fileList == null || fileList.length == 0) {
+        finish(null);
+        return;
+      }
+      final files = <web.File>[];
+      var rootName = 'Folder';
+      for (var i = 0; i < fileList.length; i++) {
+        final f = fileList.item(i);
+        if (f != null) {
+          files.add(f);
+          if (i == 0 && f.webkitRelativePath.contains('/')) {
+            rootName = f.webkitRelativePath.split('/').first;
+          }
+        }
+      }
+      final token = 'web-folder://${++_seq}/$rootName';
+      _pickedWebFolders[token] = files;
+      finish(PickedSearchFolder(path: token, displayName: rootName));
+    }).toJS;
+
+    input.oncancel = ((web.Event _) {
+      finish(null);
+    }).toJS;
+
+    web.document.body?.append(input);
+    input.click();
+    return completer.future;
+  }
+
+  @override
+  Stream<DeepSearchProgressEvent> deepSearchDirectory({
+    required String jobId,
+    required String rootDir,
+    required String query,
+  }) async* {
+    _cancelledSearchJobs.remove(jobId);
+    final files = _pickedWebFolders[rootDir] ?? const <web.File>[];
+    final normQuery = normalizeDeepSearchText(query.trim());
+    if (normQuery.isEmpty) {
+      yield const DeepSearchProgressEvent(
+        scannedFiles: 0,
+        scannedDirs: 0,
+        hits: [],
+        truncated: false,
+        done: true,
+      );
+      return;
+    }
+
+    final seenDirs = <String>{};
+    final hits = <DeepSearchHit>[];
+    var scannedFiles = 0;
+    var truncated = false;
+
+    for (final file in files) {
+      if (_cancelledSearchJobs.contains(jobId)) {
+        _cancelledSearchJobs.remove(jobId);
+        yield DeepSearchProgressEvent(
+          scannedFiles: scannedFiles,
+          scannedDirs: seenDirs.length,
+          hits: List.unmodifiable(hits),
+          truncated: truncated,
+          done: true,
+          error: 'CANCELLED',
+        );
+        return;
+      }
+
+      final rel = file.webkitRelativePath.isNotEmpty
+          ? file.webkitRelativePath
+          : file.name;
+      final parts = rel.split('/');
+      if (parts.length > 2) {
+        for (var i = 1; i < parts.length - 1; i++) {
+          final dirRel = './${parts.sublist(1, i + 1).join('/')}';
+          if (seenDirs.add(dirRel)) {
+            final dirName = parts[i];
+            if (normalizeDeepSearchText(dirName).contains(normQuery)) {
+              if (hits.length < 500) {
+                hits.add(
+                  DeepSearchHit(
+                    kind: DeepSearchMatchKind.folder,
+                    name: dirName,
+                    fullPath: dirRel,
+                    parentDir: parts.sublist(0, i).join('/'),
+                    relativePath: dirRel,
+                    lineNumber: 0,
+                    snippet: '',
+                  ),
+                );
+              } else {
+                truncated = true;
+              }
+            }
+          }
+        }
+      }
+
+      scannedFiles++;
+      final relDisplay =
+          parts.length > 1 ? './${parts.sublist(1).join('/')}' : './${file.name}';
+      final parentDisplay =
+          parts.length > 1 ? parts.sublist(0, parts.length - 1).join('/') : '/';
+
+      if (normalizeDeepSearchText(file.name).contains(normQuery)) {
+        if (hits.length < 500) {
+          hits.add(
+            DeepSearchHit(
+              kind: DeepSearchMatchKind.fileName,
+              name: file.name,
+              fullPath: relDisplay,
+              parentDir: parentDisplay,
+              relativePath: relDisplay,
+              lineNumber: 0,
+              snippet: '',
+            ),
+          );
+        } else {
+          truncated = true;
+        }
+      }
+
+      if (hits.length < 500 && file.size <= 4 * 1024 * 1024) {
+        try {
+          final ab = await file.arrayBuffer().toDart;
+          final bytes = ab.toDart.asUint8List();
+          final text = utf8.decode(bytes, allowMalformed: true);
+          var perFile = 0;
+          var lineNo = 0;
+          for (final line in const LineSplitter().convert(text)) {
+            lineNo++;
+            final trimmed = line.trim();
+            if (trimmed.isEmpty) continue;
+            if (normalizeDeepSearchText(trimmed).contains(normQuery)) {
+              final snippet = trimmed.length <= 140
+                  ? trimmed
+                  : '${trimmed.substring(0, 140)}...';
+              hits.add(
+                DeepSearchHit(
+                  kind: DeepSearchMatchKind.fileContent,
+                  name: file.name,
+                  fullPath: relDisplay,
+                  parentDir: parentDisplay,
+                  relativePath: relDisplay,
+                  lineNumber: lineNo,
+                  snippet: snippet,
+                ),
+              );
+              perFile++;
+              if (perFile >= 3 || hits.length >= 500) break;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (scannedFiles % 20 == 0) {
+        yield DeepSearchProgressEvent(
+          scannedFiles: scannedFiles,
+          scannedDirs: seenDirs.length,
+          hits: List.unmodifiable(hits),
+          truncated: truncated,
+          done: false,
+        );
+      }
+    }
+
+    yield DeepSearchProgressEvent(
+      scannedFiles: scannedFiles,
+      scannedDirs: seenDirs.length,
+      hits: List.unmodifiable(hits),
+      truncated: truncated,
+      done: true,
+    );
+  }
+
+  @override
+  Future<bool> openFolderLocation({
+    required String targetPath,
+    required String parentDir,
+    required bool isDirectory,
+  }) async {
+    return false;
   }
 }
 

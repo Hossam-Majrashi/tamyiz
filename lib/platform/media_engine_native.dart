@@ -7,9 +7,11 @@ import 'package:path_provider/path_provider.dart';
 
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
+import '../features/deep_search/models/deep_search_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
 import '../src/rust/api/compare.dart' as frb_compare;
 import '../src/rust/api/cover_editor.dart' as frb;
+import '../src/rust/api/deep_search.dart' as frb_search;
 import '../src/rust/api/laqtat.dart' as frb_laqtat;
 import '../src/rust/frb_generated.dart';
 import 'media_engine.dart';
@@ -450,6 +452,101 @@ class NativeMediaEngine implements MediaEngine {
       bytes: bytes,
     );
     return savedUri != null;
+  }
+
+  @override
+  Future<PickedSearchFolder?> pickSearchFolder() async {
+    final uri = await FilePicker.pickDirectory();
+    if (uri == null) {
+      return null;
+    }
+    final selected = uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
+    if (selected.trim().isEmpty) {
+      return null;
+    }
+    final normalized = selected.endsWith(Platform.pathSeparator) &&
+            selected.length > 1
+        ? selected.substring(0, selected.length - 1)
+        : selected;
+    final parts = normalized.split(RegExp(r'[/\\]'));
+    final display = parts.lastWhere(
+      (p) => p.isNotEmpty,
+      orElse: () => normalized,
+    );
+    return PickedSearchFolder(path: selected, displayName: display);
+  }
+
+  @override
+  Stream<DeepSearchProgressEvent> deepSearchDirectory({
+    required String jobId,
+    required String rootDir,
+    required String query,
+  }) async* {
+    await ensureInitialized();
+    final stream = frb_search.deepSearchDirectory(
+      jobId: jobId,
+      rootDir: rootDir,
+      query: query,
+    );
+    await for (final event in stream) {
+      yield DeepSearchProgressEvent(
+        scannedFiles: event.scannedFiles,
+        scannedDirs: event.scannedDirs,
+        truncated: event.truncated,
+        done: event.done,
+        error: event.error,
+        hits: [
+          for (final h in event.hits)
+            DeepSearchHit(
+              kind: DeepSearchMatchKind.fromInt(h.kind),
+              name: h.name,
+              fullPath: h.fullPath,
+              parentDir: h.parentDir,
+              relativePath: h.relativePath,
+              lineNumber: h.lineNumber,
+              snippet: h.snippet,
+            ),
+        ],
+      );
+    }
+  }
+
+  @override
+  Future<bool> openFolderLocation({
+    required String targetPath,
+    required String parentDir,
+    required bool isDirectory,
+  }) async {
+    final folderToOpen = isDirectory ? targetPath : parentDir;
+    try {
+      if (Platform.isLinux) {
+        await Process.start(
+          'xdg-open',
+          [folderToOpen],
+          mode: ProcessStartMode.detached,
+        );
+        return true;
+      }
+      if (Platform.isMacOS) {
+        await Process.start(
+          'open',
+          isDirectory ? [targetPath] : ['-R', targetPath],
+          mode: ProcessStartMode.detached,
+        );
+        return true;
+      }
+      if (Platform.isWindows) {
+        await Process.start(
+          'explorer',
+          isDirectory ? [targetPath] : ['/select,$targetPath'],
+          mode: ProcessStartMode.detached,
+        );
+        return true;
+      }
+    } catch (_) {
+      return false;
+    }
+    return false;
   }
 
   @override

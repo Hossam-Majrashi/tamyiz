@@ -17,6 +17,8 @@ Anything left out is listed below.
 - `LaqtatMobile.dc.html`
 - `Main.dc.html`
 - `Result.dc.html`
+- `SearchDesktop.dc.html`
+- `SearchMobile.dc.html`
 - `SettingsDesktop.dc.html`
 - `SettingsMobile.dc.html`
 - `Web.dc.html`

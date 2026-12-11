@@ -58,6 +58,9 @@ abstract final class AppStrings {
   static String get navCoverEditorFull =>
       isEnglish ? 'Cover Editor' : 'محرر الأغلفة';
   static String get navCoverEditorShort => isEnglish ? 'Covers' : 'الأغلفة';
+  static String get navDeepSearchFull =>
+      isEnglish ? 'Deep Search' : 'البحث الشامل';
+  static String get navDeepSearchShort => isEnglish ? 'Search' : 'البحث';
   static String get navSettings => isEnglish ? 'Settings' : 'الإعدادات';
   static String get backLabel => isEnglish ? 'Back' : 'رجوع';
   static String get openTool => isEnglish ? 'Open' : 'فتح';
@@ -80,6 +83,9 @@ abstract final class AppStrings {
   static String get coverEditorDescription => isEnglish
       ? 'Edits metadata and cover art for audio & video files (MP3, M4A, FLAC, MP4, MKV).'
       : 'يعدل بيانات والغلاف لملفات الصوت والفيديو (MP3, M4A, FLAC, MP4, MKV).';
+  static String get deepSearchDescription => isEnglish
+      ? 'Searches folders, filenames, and file contents with smart Arabic normalization and double-click to open location.'
+      : 'يبحث في المجلدات وأسماء الملفات ومحتواها مع توحيد الهمزات والتاء والهاء وفتح الموقع بنقرتين.';
 
   // Web privacy notice
   static String get webPrivacyNotice => isEnglish
@@ -400,4 +406,64 @@ abstract final class AppStrings {
     }
     return '$level · Won $winCount of $totalFrames frames';
   }
+
+  // Deep Search
+  static String get deepSearchPickFolder =>
+      isEnglish ? 'Select Folder' : 'اختيار مجلد';
+  static String get deepSearchPickFolderShort =>
+      isEnglish ? 'Folder' : 'مجلد';
+  static String get deepSearchButton => isEnglish ? 'Search' : 'بحث';
+  static String get deepSearchHint => isEnglish
+      ? 'Search filenames, folders, and inside files...'
+      : 'ابحث في أسماء الملفات، المجلدات، ومحتوى الملفات...';
+  static String get deepSearchNormHint => isEnglish
+      ? 'Normalizes Arabic letters (أ/إ/آ → ا, ة → ه) · Double-click result to open folder'
+      : 'يطابق أ/إ/آ مع ا، و ة مع ه · انقر مرتين لفتح موقع المجلد';
+  static String get deepSearchFilterAll => isEnglish ? 'All' : 'الكل';
+  static String get deepSearchFilterFolders =>
+      isEnglish ? 'Folders' : 'المجلدات';
+  static String get deepSearchFilterFileNames =>
+      isEnglish ? 'Names' : 'الأسماء';
+  static String get deepSearchFilterContents =>
+      isEnglish ? 'Content' : 'المحتوى';
+  static String get deepSearchKindFolder => isEnglish ? 'Folder' : 'مجلد';
+  static String get deepSearchKindFileName =>
+      isEnglish ? 'Filename' : 'اسم ملف';
+  static String get deepSearchKindContent => isEnglish ? 'Content' : 'محتوى';
+  static String get deepSearchOpenLocation =>
+      isEnglish ? 'Open Location' : 'فتح الموقع';
+  static String deepSearchLineNumber(int line) =>
+      isEnglish ? 'Line $line' : 'سطر $line';
+  static String deepSearchScannedStats(int files, int dirs) => isEnglish
+      ? 'Scanned $files files · $dirs folders'
+      : 'تم فحص $files ملفاً · $dirs مجلداً';
+  static String deepSearchSearchingStats(int files, int dirs) => isEnglish
+      ? 'Searching... $files files · $dirs folders'
+      : 'جاري البحث... $files ملفاً · $dirs مجلداً';
+  static String get deepSearchTruncatedNotice => isEnglish
+      ? 'Showing first 500 matches. Refine your query to narrow results.'
+      : 'يتم عرض أول 500 نتيجة. خصص عبارة البحث لتضييق النتائج.';
+  static String get deepSearchEmptyFolderTitle => isEnglish
+      ? 'Choose a folder to search everything inside'
+      : 'اختر مجلداً للبحث الشامل في كل ما بداخله';
+  static String get deepSearchEmptyFolderBody => isEnglish
+      ? 'Searches folder names, filenames, and file contents locally with Arabic normalization (أ/إ/آ ↔ ا, ة ↔ ه) and opens the folder on double-click.'
+      : 'يبحث في أسماء المجلدات والملفات ومحتوى الملفات محلياً مع مطابقة أ/إ/آ مع ا و ة مع ه، وفتح موقع النتيجة بالنقر المزدوج.';
+  static String get deepSearchReadyPrompt => isEnglish
+      ? 'Type any word or phrase and press Search (or Enter).'
+      : 'اكتب أي كلمة أو جملة واضغط بحث (أو Enter).';
+  static String get deepSearchNoResults => isEnglish
+      ? 'No matching folders, filenames, or file contents found.'
+      : 'لم يتم العثور على نتائج مطابقة في الأسماء أو المجلدات أو المحتوى.';
+  static String get deepSearchCancelled =>
+      isEnglish ? 'Search cancelled' : 'تم إلغاء البحث';
+  static String deepSearchPickError(Object err) =>
+      isEnglish ? 'Failed to select folder: $err' : 'تعذر اختيار المجلد: $err';
+  static String deepSearchFailed(Object? err) =>
+      isEnglish ? 'Search failed: $err' : 'تعذر إتمام البحث: $err';
+  static String deepSearchOpenedFolder(String path) =>
+      isEnglish ? 'Opened folder: $path' : 'تم فتح المجلد: $path';
+  static String deepSearchOpenFolderError(String path, Object err) => isEnglish
+      ? 'Copied path ($path) because opening file manager failed: $err'
+      : 'تم نسخ المسار ($path) لتعذر فتح مدير الملفات: $err';
 }

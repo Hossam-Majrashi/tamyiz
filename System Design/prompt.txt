@@ -3,7 +3,7 @@ Arabic (RTL) & English (LTR) UI, switchable in Settings, dark theme only.
 
 ## Concept
 One app that replaces several small tools. Home screen shows tool cards.
-Desktop/Web: right-side sidebar (Home, the 3 tools, Settings at the bottom); each tool opens inside the same window.
+Desktop/Web: right-side sidebar (Home, the 4 tools, Settings at the bottom); each tool opens inside the same window.
 Mobile: bottom navigation bar with the same items.
 
 ## Tools
@@ -13,7 +13,12 @@ Mobile: bottom navigation bar with the same items.
    - show current cover with size info, contain/fill toggle, pick new image, download cover, delete cover
    - edit metadata: title, artist, album; save to the file without re-encoding
    - video files only: "capture frame as cover" with a time slider + "use this frame" button
-4. Settings:
+4. Deep Search (البحث الشامل):
+   - pick a folder via system picker and search recursively across folder names, filenames, and file contents
+   - smart Arabic normalization (أ/إ/آ/ٱ -> ا, ة -> ه, ى -> ي, strip diacritics) + case-insensitive Latin matching
+   - filter by All / Folders / Filenames / Content with matched line & snippet preview
+   - double-click a result (or tap "Open Location") to open the containing folder directly
+5. Settings:
    - language toggle (العربية / English) switching UI text and RTL/LTR directionality
    - app/engine/privacy/platform cards
    - at the end of Settings: Developer card with Name: `حسام حسن مجرشي` (kept identical in all languages), Email: `Hossam.Majrashi@gmail.com`, Website: `https://hossam-majrashi.github.io/Works/`
@@ -28,7 +33,7 @@ Mobile: bottom navigation bar with the same items.
 ## Design
 Match the attached screenshots.
 Colors: background #212327, cards #232627, borders #3A3D42, text #E8E8EA, muted text #A3A6AB.
-Tool accents: Compare #6FA8FF, Laqtat #8B8BF7, Cover Editor #22C48A.
+Tool accents: Compare #6FA8FF, Laqtat #8B8BF7, Cover Editor #22C48A, Deep Search #FFA24C.
 Font: IBM Plex Sans Arabic. Touch targets ≥ 44px.
 
 ## Order of work

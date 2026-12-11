@@ -5,6 +5,7 @@
 
 import 'api/compare.dart';
 import 'api/cover_editor.dart';
+import 'api/deep_search.dart';
 import 'api/laqtat.dart';
 
 import 'dart:async';
@@ -33,6 +34,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustStreamSink<CoverSaveProgress>
   dco_decode_StreamSink_cover_save_progress_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<DeepSearchProgress>
+  dco_decode_StreamSink_deep_search_progress_Sse(dynamic raw);
 
   @protected
   RustStreamSink<LaqtatExtractProgress>
@@ -71,6 +76,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CoverSaveProgress dco_decode_cover_save_progress(dynamic raw);
 
   @protected
+  DeepSearchHitData dco_decode_deep_search_hit_data(dynamic raw);
+
+  @protected
+  DeepSearchProgress dco_decode_deep_search_progress(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
 
   @protected
@@ -99,6 +110,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CompareFramePair> dco_decode_list_compare_frame_pair(dynamic raw);
+
+  @protected
+  List<DeepSearchHitData> dco_decode_list_deep_search_hit_data(dynamic raw);
 
   @protected
   List<LaqtatFrameData> dco_decode_list_laqtat_frame_data(dynamic raw);
@@ -154,6 +168,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   sse_decode_StreamSink_cover_save_progress_Sse(SseDeserializer deserializer);
 
   @protected
+  RustStreamSink<DeepSearchProgress>
+  sse_decode_StreamSink_deep_search_progress_Sse(SseDeserializer deserializer);
+
+  @protected
   RustStreamSink<LaqtatExtractProgress>
   sse_decode_StreamSink_laqtat_extract_progress_Sse(
     SseDeserializer deserializer,
@@ -202,6 +220,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DeepSearchHitData sse_decode_deep_search_hit_data(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DeepSearchProgress sse_decode_deep_search_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
@@ -234,6 +262,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CompareFramePair> sse_decode_list_compare_frame_pair(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DeepSearchHitData> sse_decode_list_deep_search_hit_data(
     SseDeserializer deserializer,
   );
 
@@ -300,6 +333,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_deep_search_progress_Sse(
+    RustStreamSink<DeepSearchProgress> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_laqtat_extract_progress_Sse(
     RustStreamSink<LaqtatExtractProgress> self,
     SseSerializer serializer,
@@ -360,6 +399,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_deep_search_hit_data(
+    DeepSearchHitData self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_deep_search_progress(
+    DeepSearchProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
@@ -401,6 +452,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_compare_frame_pair(
     List<CompareFramePair> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_deep_search_hit_data(
+    List<DeepSearchHitData> self,
     SseSerializer serializer,
   );
 

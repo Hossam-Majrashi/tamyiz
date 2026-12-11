@@ -5,6 +5,7 @@
 
 import 'api/compare.dart';
 import 'api/cover_editor.dart';
+import 'api/deep_search.dart';
 import 'api/laqtat.dart';
 
 import 'dart:async';
@@ -69,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1987834505;
+  int get rustContentHash => 2043433763;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -103,6 +104,12 @@ abstract class RustLibApi extends BaseApi {
     required int seed,
   });
 
+  Stream<DeepSearchProgress> crateApiDeepSearchDeepSearchDirectory({
+    required String jobId,
+    required String rootDir,
+    required String query,
+  });
+
   Future<Uint8List> crateApiLaqtatExportLaqtatSheet({
     required List<LaqtatTileInput> tiles,
     required bool isPng,
@@ -119,6 +126,8 @@ abstract class RustLibApi extends BaseApi {
   Future<ImagePayload> crateApiCoverEditorInspectCoverImage({
     required List<int> bytes,
   });
+
+  Future<String> crateApiDeepSearchNormalizeSearchText({required String input});
 
   Future<MediaCoverInfo> crateApiCoverEditorProbeMediaCover({
     required String path,
@@ -301,6 +310,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Stream<DeepSearchProgress> crateApiDeepSearchDeepSearchDirectory({
+    required String jobId,
+    required String rootDir,
+    required String query,
+  }) {
+    final sink = RustStreamSink<DeepSearchProgress>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_String(jobId, serializer);
+            sse_encode_String(rootDir, serializer);
+            sse_encode_String(query, serializer);
+            sse_encode_StreamSink_deep_search_progress_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 5,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: null,
+          ),
+          constMeta: kCrateApiDeepSearchDeepSearchDirectoryConstMeta,
+          argValues: [jobId, rootDir, query, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiDeepSearchDeepSearchDirectoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "deep_search_directory",
+        argNames: ["jobId", "rootDir", "query", "sink"],
+      );
+
+  @override
   Future<Uint8List> crateApiLaqtatExportLaqtatSheet({
     required List<LaqtatTileInput> tiles,
     required bool isPng,
@@ -314,7 +365,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -358,7 +409,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 6,
+              funcId: 7,
               port: port_,
             );
           },
@@ -393,7 +444,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -415,6 +466,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<String> crateApiDeepSearchNormalizeSearchText({
+    required String input,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(input, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiDeepSearchNormalizeSearchTextConstMeta,
+        argValues: [input],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDeepSearchNormalizeSearchTextConstMeta =>
+      const TaskConstMeta(
+        debugName: "normalize_search_text",
+        argNames: ["input"],
+      );
+
+  @override
   Future<MediaCoverInfo> crateApiCoverEditorProbeMediaCover({
     required String path,
   }) {
@@ -426,7 +510,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 10,
             port: port_,
           );
         },
@@ -456,7 +540,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 11,
             port: port_,
           );
         },
@@ -508,7 +592,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 10,
+              funcId: 12,
               port: port_,
             );
           },
@@ -569,6 +653,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   RustStreamSink<CoverSaveProgress>
   dco_decode_StreamSink_cover_save_progress_Sse(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<DeepSearchProgress>
+  dco_decode_StreamSink_deep_search_progress_Sse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
   }
@@ -707,6 +798,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DeepSearchHitData dco_decode_deep_search_hit_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return DeepSearchHitData(
+      kind: dco_decode_i_32(arr[0]),
+      name: dco_decode_String(arr[1]),
+      fullPath: dco_decode_String(arr[2]),
+      parentDir: dco_decode_String(arr[3]),
+      relativePath: dco_decode_String(arr[4]),
+      lineNumber: dco_decode_i_32(arr[5]),
+      snippet: dco_decode_String(arr[6]),
+    );
+  }
+
+  @protected
+  DeepSearchProgress dco_decode_deep_search_progress(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return DeepSearchProgress(
+      scannedFiles: dco_decode_i_32(arr[0]),
+      scannedDirs: dco_decode_i_32(arr[1]),
+      hits: dco_decode_list_deep_search_hit_data(arr[2]),
+      truncated: dco_decode_bool(arr[3]),
+      done: dco_decode_bool(arr[4]),
+      error: dco_decode_opt_String(arr[5]),
+    );
+  }
+
+  @protected
   double dco_decode_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
@@ -802,6 +926,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<CompareFramePair> dco_decode_list_compare_frame_pair(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_compare_frame_pair).toList();
+  }
+
+  @protected
+  List<DeepSearchHitData> dco_decode_list_deep_search_hit_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_deep_search_hit_data).toList();
   }
 
   @protected
@@ -920,6 +1050,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   RustStreamSink<CoverSaveProgress>
   sse_decode_StreamSink_cover_save_progress_Sse(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<DeepSearchProgress>
+  sse_decode_StreamSink_deep_search_progress_Sse(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     throw UnimplementedError('Unreachable ()');
   }
@@ -1099,6 +1236,50 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DeepSearchHitData sse_decode_deep_search_hit_data(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_i_32(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_fullPath = sse_decode_String(deserializer);
+    var var_parentDir = sse_decode_String(deserializer);
+    var var_relativePath = sse_decode_String(deserializer);
+    var var_lineNumber = sse_decode_i_32(deserializer);
+    var var_snippet = sse_decode_String(deserializer);
+    return DeepSearchHitData(
+      kind: var_kind,
+      name: var_name,
+      fullPath: var_fullPath,
+      parentDir: var_parentDir,
+      relativePath: var_relativePath,
+      lineNumber: var_lineNumber,
+      snippet: var_snippet,
+    );
+  }
+
+  @protected
+  DeepSearchProgress sse_decode_deep_search_progress(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_scannedFiles = sse_decode_i_32(deserializer);
+    var var_scannedDirs = sse_decode_i_32(deserializer);
+    var var_hits = sse_decode_list_deep_search_hit_data(deserializer);
+    var var_truncated = sse_decode_bool(deserializer);
+    var var_done = sse_decode_bool(deserializer);
+    var var_error = sse_decode_opt_String(deserializer);
+    return DeepSearchProgress(
+      scannedFiles: var_scannedFiles,
+      scannedDirs: var_scannedDirs,
+      hits: var_hits,
+      truncated: var_truncated,
+      done: var_done,
+      error: var_error,
+    );
+  }
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat64();
@@ -1212,6 +1393,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <CompareFramePair>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_compare_frame_pair(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DeepSearchHitData> sse_decode_list_deep_search_hit_data(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DeepSearchHitData>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_deep_search_hit_data(deserializer));
     }
     return ans_;
   }
@@ -1401,6 +1596,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_StreamSink_deep_search_progress_Sse(
+    RustStreamSink<DeepSearchProgress> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_deep_search_progress,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_StreamSink_laqtat_extract_progress_Sse(
     RustStreamSink<LaqtatExtractProgress> self,
     SseSerializer serializer,
@@ -1539,6 +1751,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_deep_search_hit_data(
+    DeepSearchHitData self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.kind, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.fullPath, serializer);
+    sse_encode_String(self.parentDir, serializer);
+    sse_encode_String(self.relativePath, serializer);
+    sse_encode_i_32(self.lineNumber, serializer);
+    sse_encode_String(self.snippet, serializer);
+  }
+
+  @protected
+  void sse_encode_deep_search_progress(
+    DeepSearchProgress self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.scannedFiles, serializer);
+    sse_encode_i_32(self.scannedDirs, serializer);
+    sse_encode_list_deep_search_hit_data(self.hits, serializer);
+    sse_encode_bool(self.truncated, serializer);
+    sse_encode_bool(self.done, serializer);
+    sse_encode_opt_String(self.error, serializer);
+  }
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putFloat64(self);
@@ -1629,6 +1870,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_compare_frame_pair(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_deep_search_hit_data(
+    List<DeepSearchHitData> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_deep_search_hit_data(item, serializer);
     }
   }
 

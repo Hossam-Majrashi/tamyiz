@@ -97,6 +97,14 @@ class _AppRouteIconPainter extends CustomPainter {
         canvas.drawCircle(const Offset(6, 18), 3, paint);
         canvas.drawCircle(const Offset(17, 16), 3, paint);
 
+      case AppRoute.deepSearch:
+        canvas.drawCircle(const Offset(11, 11), 7, paint);
+        canvas.drawLine(
+          const Offset(16.1, 16.1),
+          const Offset(21, 21),
+          paint,
+        );
+
       case AppRoute.settings:
         canvas.drawCircle(const Offset(12, 12), 3, paint);
         canvas.drawCircle(const Offset(12, 12), 8.5, paint);

@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1987834505;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 2043433763;
 
 // Section: executor
 
@@ -206,6 +206,52 @@ fn wire__crate__api__laqtat__compute_laqtat_timestamps_impl(
         },
     )
 }
+fn wire__crate__api__deep_search__deep_search_directory_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "deep_search_directory",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            let api_root_dir = <String>::sse_decode(&mut deserializer);
+            let api_query = <String>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::api::deep_search::DeepSearchProgress,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::deep_search::deep_search_directory(
+                            api_job_id,
+                            api_root_dir,
+                            api_query,
+                            api_sink,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__laqtat__export_laqtat_sheet_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -316,6 +362,40 @@ fn wire__crate__api__cover_editor__inspect_cover_image_impl(
             move |context| {
                 transform_result_sse::<_, String>((move || {
                     let output_ok = crate::api::cover_editor::inspect_cover_image(api_bytes)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__deep_search__normalize_search_text_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "normalize_search_text",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_input = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok =
+                        Ok::<_, ()>(crate::api::deep_search::normalize_search_text(&api_input))?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -472,6 +552,19 @@ impl SseDecode
 impl SseDecode
     for StreamSink<
         crate::api::cover_editor::CoverSaveProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::api::deep_search::DeepSearchProgress,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -648,6 +741,49 @@ impl SseDecode for crate::api::cover_editor::CoverSaveProgress {
     }
 }
 
+impl SseDecode for crate::api::deep_search::DeepSearchHitData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <i32>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_fullPath = <String>::sse_decode(deserializer);
+        let mut var_parentDir = <String>::sse_decode(deserializer);
+        let mut var_relativePath = <String>::sse_decode(deserializer);
+        let mut var_lineNumber = <i32>::sse_decode(deserializer);
+        let mut var_snippet = <String>::sse_decode(deserializer);
+        return crate::api::deep_search::DeepSearchHitData {
+            kind: var_kind,
+            name: var_name,
+            full_path: var_fullPath,
+            parent_dir: var_parentDir,
+            relative_path: var_relativePath,
+            line_number: var_lineNumber,
+            snippet: var_snippet,
+        };
+    }
+}
+
+impl SseDecode for crate::api::deep_search::DeepSearchProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scannedFiles = <i32>::sse_decode(deserializer);
+        let mut var_scannedDirs = <i32>::sse_decode(deserializer);
+        let mut var_hits =
+            <Vec<crate::api::deep_search::DeepSearchHitData>>::sse_decode(deserializer);
+        let mut var_truncated = <bool>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        return crate::api::deep_search::DeepSearchProgress {
+            scanned_files: var_scannedFiles,
+            scanned_dirs: var_scannedDirs,
+            hits: var_hits,
+            truncated: var_truncated,
+            done: var_done,
+            error: var_error,
+        };
+    }
+}
+
 impl SseDecode for f64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -765,6 +901,20 @@ impl SseDecode for Vec<crate::api::compare::CompareFramePair> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::compare::CompareFramePair>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::deep_search::DeepSearchHitData> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::deep_search::DeepSearchHitData>::sse_decode(
                 deserializer,
             ));
         }
@@ -946,29 +1096,41 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        5 => wire__crate__api__laqtat__export_laqtat_sheet_impl(port, ptr, rust_vec_len, data_len),
-        6 => {
+        5 => wire__crate__api__deep_search__deep_search_directory_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        6 => wire__crate__api__laqtat__export_laqtat_sheet_impl(port, ptr, rust_vec_len, data_len),
+        7 => {
             wire__crate__api__laqtat__extract_laqtat_frames_impl(port, ptr, rust_vec_len, data_len)
         }
-        7 => wire__crate__api__cover_editor__inspect_cover_image_impl(
+        8 => wire__crate__api__cover_editor__inspect_cover_image_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        8 => wire__crate__api__cover_editor__probe_media_cover_impl(
+        9 => wire__crate__api__deep_search__normalize_search_text_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__compare__probe_video_for_compare_impl(
+        10 => wire__crate__api__cover_editor__probe_media_cover_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__cover_editor__save_cover_and_metadata_impl(
+        11 => wire__crate__api__compare__probe_video_for_compare_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        12 => wire__crate__api__cover_editor__save_cover_and_metadata_impl(
             port,
             ptr,
             rust_vec_len,
@@ -1152,6 +1314,57 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::cover_editor::CoverSaveProgre
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::deep_search::DeepSearchHitData {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.full_path.into_into_dart().into_dart(),
+            self.parent_dir.into_into_dart().into_dart(),
+            self.relative_path.into_into_dart().into_dart(),
+            self.line_number.into_into_dart().into_dart(),
+            self.snippet.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::deep_search::DeepSearchHitData
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::deep_search::DeepSearchHitData>
+    for crate::api::deep_search::DeepSearchHitData
+{
+    fn into_into_dart(self) -> crate::api::deep_search::DeepSearchHitData {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::deep_search::DeepSearchProgress {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.scanned_files.into_into_dart().into_dart(),
+            self.scanned_dirs.into_into_dart().into_dart(),
+            self.hits.into_into_dart().into_dart(),
+            self.truncated.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::deep_search::DeepSearchProgress
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::deep_search::DeepSearchProgress>
+    for crate::api::deep_search::DeepSearchProgress
+{
+    fn into_into_dart(self) -> crate::api::deep_search::DeepSearchProgress {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::cover_editor::ImagePayload {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1330,6 +1543,18 @@ impl SseEncode
 
 impl SseEncode
     for StreamSink<
+        crate::api::deep_search::DeepSearchProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
         crate::api::laqtat::LaqtatExtractProgress,
         flutter_rust_bridge::for_generated::SseCodec,
     >
@@ -1443,6 +1668,31 @@ impl SseEncode for crate::api::cover_editor::CoverSaveProgress {
     }
 }
 
+impl SseEncode for crate::api::deep_search::DeepSearchHitData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.kind, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.full_path, serializer);
+        <String>::sse_encode(self.parent_dir, serializer);
+        <String>::sse_encode(self.relative_path, serializer);
+        <i32>::sse_encode(self.line_number, serializer);
+        <String>::sse_encode(self.snippet, serializer);
+    }
+}
+
+impl SseEncode for crate::api::deep_search::DeepSearchProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.scanned_files, serializer);
+        <i32>::sse_encode(self.scanned_dirs, serializer);
+        <Vec<crate::api::deep_search::DeepSearchHitData>>::sse_encode(self.hits, serializer);
+        <bool>::sse_encode(self.truncated, serializer);
+        <bool>::sse_encode(self.done, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+    }
+}
+
 impl SseEncode for f64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1528,6 +1778,16 @@ impl SseEncode for Vec<crate::api::compare::CompareFramePair> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::compare::CompareFramePair>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::deep_search::DeepSearchHitData> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::deep_search::DeepSearchHitData>::sse_encode(item, serializer);
         }
     }
 }

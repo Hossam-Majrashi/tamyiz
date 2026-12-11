@@ -20,6 +20,7 @@ class HomeScreen extends StatelessWidget {
     AppRoute.compare,
     AppRoute.laqtat,
     AppRoute.coverEditor,
+    AppRoute.deepSearch,
   ];
 
   @override
