@@ -38,13 +38,34 @@ void main() {
       final sidebarTopLeft = tester.getTopLeft(sidebarFinder);
       expect(sidebarTopLeft.dx, greaterThanOrEqualTo(1040));
 
-      // App title, home heading, and all 4 tool open buttons
+      // App title, home heading, and all 6 tool open buttons
       expect(find.text(AppStrings.appName), findsOneWidget);
       expect(find.text(AppStrings.homeTitle), findsOneWidget);
-      expect(find.text(AppStrings.openTool), findsNWidgets(4));
+      expect(find.text(AppStrings.openTool), findsNWidgets(6));
 
-      // Navigate to Cover Editor via its card button
-      await tester.tap(find.text(AppStrings.openTool).at(2));
+      // Verify sidebar ordering: Dual Player directly below Quality Compare, Duplicates last above Settings
+      final compareY = tester
+          .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navCompareFull)))
+          .dy;
+      final dualY = tester
+          .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navDualPlayerFull)))
+          .dy;
+      final laqtatY = tester
+          .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navLaqtat)))
+          .dy;
+      final dupsY = tester
+          .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navDuplicatesFull)))
+          .dy;
+      final settingsY = tester
+          .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navSettings)))
+          .dy;
+      expect(dualY, greaterThan(compareY));
+      expect(laqtatY, greaterThan(dualY));
+      expect(dupsY, greaterThan(laqtatY));
+      expect(settingsY, greaterThan(dupsY));
+
+      // Navigate to Cover Editor via its card button (index 3)
+      await tester.tap(find.text(AppStrings.openTool).at(3));
       await tester.pumpAndSettle();
       expect(
         find.text('اختر ملف صوت أو فيديو لتعديل غلافه وبياناته'),
@@ -88,12 +109,14 @@ void main() {
       expect(find.text(AppStrings.appName), findsOneWidget);
       expect(find.text(AppStrings.homeTitle), findsOneWidget);
 
-      // All 6 bottom nav destinations exist
+      // All 8 bottom nav destinations exist
       expect(find.text(AppStrings.navHome), findsOneWidget);
       expect(find.text(AppStrings.navCompareShort), findsOneWidget);
+      expect(find.text(AppStrings.navDualPlayerShort), findsOneWidget);
       expect(find.text(AppStrings.navLaqtat), findsWidgets);
       expect(find.text(AppStrings.navCoverEditorShort), findsOneWidget);
       expect(find.text(AppStrings.navDeepSearchShort), findsOneWidget);
+      expect(find.text(AppStrings.navDuplicatesShort), findsOneWidget);
       expect(find.text(AppStrings.navSettings), findsOneWidget);
 
       // Bottom nav height meets >= 44px touch target requirement

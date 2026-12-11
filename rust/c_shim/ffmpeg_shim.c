@@ -1756,3 +1756,311 @@ void tamyiz_free_compare_batch(TamyizCompareSampleBatch* batch) {
     free(batch->error_msg);
     free(batch);
 }
+
+struct TamyizVideoDeck {
+    AVFormatContext* fmt;
+    AVCodecContext* dec;
+    AVFrame* frame;
+    AVFrame* rgba_frame;
+    AVPacket* pkt;
+    struct SwsContext* sws;
+    uint8_t* rgba_buf;
+    int32_t rgba_buf_len;
+    int32_t video_idx;
+    int32_t out_w;
+    int32_t out_h;
+    int64_t duration_ms;
+    int64_t last_pts_ms;
+    int32_t has_frame;
+    int32_t eof_reached;
+};
+
+static void deck_convert_frame_rgba(TamyizVideoDeck* d, AVFrame* src) {
+    if (!d || !src || !d->sws || !d->rgba_frame || !d->rgba_buf) return;
+    sws_scale(
+        d->sws,
+        (const uint8_t* const*)src->data,
+        src->linesize,
+        0,
+        d->dec->height,
+        d->rgba_frame->data,
+        d->rgba_frame->linesize
+    );
+    int32_t stride = d->out_w * 4;
+    for (int32_t y = 0; y < d->out_h; y++) {
+        memcpy(
+            d->rgba_buf + (size_t)y * (size_t)stride,
+            d->rgba_frame->data[0] + (size_t)y * (size_t)d->rgba_frame->linesize[0],
+            (size_t)stride
+        );
+    }
+    d->has_frame = 1;
+}
+
+TamyizVideoDeck* tamyiz_deck_open(
+    const char* path,
+    int32_t max_width,
+    int64_t* out_duration_ms,
+    int32_t* out_src_width,
+    int32_t* out_src_height,
+    double* out_fps,
+    char** error_out
+) {
+    if (!path) {
+        if (error_out) *error_out = dup_cstr("Missing video path");
+        return NULL;
+    }
+
+    TamyizVideoDeck* d = (TamyizVideoDeck*)calloc(1, sizeof(TamyizVideoDeck));
+    if (!d) {
+        if (error_out) *error_out = dup_cstr("Out of memory");
+        return NULL;
+    }
+
+    int ret = avformat_open_input(&d->fmt, path, NULL, NULL);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Failed to open video");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+    ret = avformat_find_stream_info(d->fmt, NULL);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Failed to probe video streams");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+
+    int vidx = av_find_best_stream(d->fmt, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
+    if (vidx < 0) {
+        if (error_out) *error_out = dup_cstr("No video stream found");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+    d->video_idx = vidx;
+
+    AVStream* st = d->fmt->streams[vidx];
+    const AVCodec* codec = avcodec_find_decoder(st->codecpar->codec_id);
+    if (!codec) {
+        if (error_out) *error_out = dup_cstr("Unsupported video codec");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+
+    d->dec = avcodec_alloc_context3(codec);
+    if (!d->dec) {
+        if (error_out) *error_out = dup_cstr("Out of memory");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+    ret = avcodec_parameters_to_context(d->dec, st->codecpar);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Failed to configure video decoder");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+    d->dec->thread_count = 0;
+
+    ret = avcodec_open2(d->dec, codec, NULL);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Failed to open video decoder");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+
+    int32_t src_w = d->dec->width > 0 ? d->dec->width : 640;
+    int32_t src_h = d->dec->height > 0 ? d->dec->height : 360;
+    int32_t cap_w = max_width > 64 ? max_width : 1280;
+    int32_t out_w = src_w;
+    int32_t out_h = src_h;
+    if (out_w > cap_w) {
+        out_h = (int32_t)llround((double)src_h * ((double)cap_w / (double)src_w));
+        out_w = cap_w;
+    }
+    out_w = (out_w / 2) * 2;
+    out_h = (out_h / 2) * 2;
+    if (out_w < 2) out_w = 2;
+    if (out_h < 2) out_h = 2;
+    d->out_w = out_w;
+    d->out_h = out_h;
+
+    d->frame = av_frame_alloc();
+    d->rgba_frame = av_frame_alloc();
+    d->pkt = av_packet_alloc();
+    if (!d->frame || !d->rgba_frame || !d->pkt) {
+        if (error_out) *error_out = dup_cstr("Out of memory");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+
+    d->rgba_frame->format = AV_PIX_FMT_RGBA;
+    d->rgba_frame->width = out_w;
+    d->rgba_frame->height = out_h;
+    ret = av_frame_get_buffer(d->rgba_frame, 32);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Failed to allocate RGBA frame");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+
+    d->rgba_buf_len = out_w * out_h * 4;
+    d->rgba_buf = (uint8_t*)malloc((size_t)d->rgba_buf_len);
+    if (!d->rgba_buf) {
+        if (error_out) *error_out = dup_cstr("Out of memory");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+
+    d->sws = sws_getContext(
+        src_w, src_h, d->dec->pix_fmt,
+        out_w, out_h, AV_PIX_FMT_RGBA,
+        SWS_BILINEAR, NULL, NULL, NULL
+    );
+    if (!d->sws) {
+        if (error_out) *error_out = dup_cstr("Failed to create scaler");
+        tamyiz_deck_close(d);
+        return NULL;
+    }
+
+    int64_t dur_ms = 0;
+    if (st->duration != AV_NOPTS_VALUE && st->duration > 0) {
+        dur_ms = av_rescale_q(st->duration, st->time_base, (AVRational){1, 1000});
+    } else if (d->fmt->duration != AV_NOPTS_VALUE && d->fmt->duration > 0) {
+        dur_ms = d->fmt->duration / 1000;
+    }
+    d->duration_ms = dur_ms;
+
+    double fps = 0.0;
+    if (st->avg_frame_rate.num > 0 && st->avg_frame_rate.den > 0) {
+        fps = av_q2d(st->avg_frame_rate);
+    } else if (st->r_frame_rate.num > 0 && st->r_frame_rate.den > 0) {
+        fps = av_q2d(st->r_frame_rate);
+    }
+
+    if (out_duration_ms) *out_duration_ms = dur_ms;
+    if (out_src_width) *out_src_width = src_w;
+    if (out_src_height) *out_src_height = src_h;
+    if (out_fps) *out_fps = fps;
+    d->last_pts_ms = -1;
+    return d;
+}
+
+const uint8_t* tamyiz_deck_step(
+    TamyizVideoDeck* d,
+    int64_t target_ms,
+    int32_t seek_first,
+    int32_t* out_len,
+    int32_t* out_w,
+    int32_t* out_h,
+    int64_t* out_pts_ms,
+    int32_t* out_eof,
+    char** error_out
+) {
+    if (!d || !d->fmt || !d->dec) {
+        if (error_out) *error_out = dup_cstr("Deck not initialized");
+        return NULL;
+    }
+
+    if (target_ms < 0) target_ms = 0;
+    AVStream* st = d->fmt->streams[d->video_idx];
+
+    if (seek_first) {
+        int64_t seek_us = target_ms * 1000;
+        av_seek_frame(d->fmt, -1, seek_us, AVSEEK_FLAG_BACKWARD);
+        avcodec_flush_buffers(d->dec);
+        d->eof_reached = 0;
+        d->last_pts_ms = -1;
+    } else if (d->has_frame && (d->eof_reached || d->last_pts_ms >= target_ms)) {
+        if (out_len) *out_len = d->rgba_buf_len;
+        if (out_w) *out_w = d->out_w;
+        if (out_h) *out_h = d->out_h;
+        if (out_pts_ms) *out_pts_ms = d->last_pts_ms;
+        if (out_eof) *out_eof = d->eof_reached;
+        return d->rgba_buf;
+    }
+
+    int decoded_any = 0;
+    while (!d->eof_reached) {
+        int read_ret = av_read_frame(d->fmt, d->pkt);
+        if (read_ret < 0) {
+            avcodec_send_packet(d->dec, NULL);
+            while (avcodec_receive_frame(d->dec, d->frame) >= 0) {
+                int64_t raw_pts = d->frame->best_effort_timestamp != AV_NOPTS_VALUE
+                    ? d->frame->best_effort_timestamp
+                    : d->frame->pts;
+                int64_t pts_ms = raw_pts != AV_NOPTS_VALUE
+                    ? av_rescale_q(raw_pts, st->time_base, (AVRational){1, 1000})
+                    : d->last_pts_ms + 33;
+                d->last_pts_ms = pts_ms;
+                deck_convert_frame_rgba(d, d->frame);
+                av_frame_unref(d->frame);
+                decoded_any = 1;
+                if (pts_ms >= target_ms) {
+                    if (out_len) *out_len = d->rgba_buf_len;
+                    if (out_w) *out_w = d->out_w;
+                    if (out_h) *out_h = d->out_h;
+                    if (out_pts_ms) *out_pts_ms = d->last_pts_ms;
+                    if (out_eof) *out_eof = 0;
+                    return d->rgba_buf;
+                }
+            }
+            d->eof_reached = 1;
+            break;
+        }
+
+        if (d->pkt->stream_index != d->video_idx) {
+            av_packet_unref(d->pkt);
+            continue;
+        }
+
+        int send_ret = avcodec_send_packet(d->dec, d->pkt);
+        av_packet_unref(d->pkt);
+        if (send_ret < 0) {
+            continue;
+        }
+
+        while (avcodec_receive_frame(d->dec, d->frame) >= 0) {
+            int64_t raw_pts = d->frame->best_effort_timestamp != AV_NOPTS_VALUE
+                ? d->frame->best_effort_timestamp
+                : d->frame->pts;
+            int64_t pts_ms = raw_pts != AV_NOPTS_VALUE
+                ? av_rescale_q(raw_pts, st->time_base, (AVRational){1, 1000})
+                : (d->last_pts_ms >= 0 ? d->last_pts_ms + 33 : 0);
+            d->last_pts_ms = pts_ms;
+            deck_convert_frame_rgba(d, d->frame);
+            av_frame_unref(d->frame);
+            decoded_any = 1;
+            if (pts_ms >= target_ms) {
+                if (out_len) *out_len = d->rgba_buf_len;
+                if (out_w) *out_w = d->out_w;
+                if (out_h) *out_h = d->out_h;
+                if (out_pts_ms) *out_pts_ms = d->last_pts_ms;
+                if (out_eof) *out_eof = 0;
+                return d->rgba_buf;
+            }
+        }
+    }
+
+    if (d->has_frame || decoded_any) {
+        if (out_len) *out_len = d->rgba_buf_len;
+        if (out_w) *out_w = d->out_w;
+        if (out_h) *out_h = d->out_h;
+        if (out_pts_ms) *out_pts_ms = d->last_pts_ms;
+        if (out_eof) *out_eof = d->eof_reached;
+        return d->rgba_buf;
+    }
+
+    if (error_out) *error_out = dup_cstr("Could not decode frame");
+    return NULL;
+}
+
+void tamyiz_deck_close(TamyizVideoDeck* d) {
+    if (!d) return;
+    if (d->sws) sws_freeContext(d->sws);
+    if (d->rgba_buf) free(d->rgba_buf);
+    if (d->pkt) av_packet_free(&d->pkt);
+    if (d->rgba_frame) av_frame_free(&d->rgba_frame);
+    if (d->frame) av_frame_free(&d->frame);
+    if (d->dec) avcodec_free_context(&d->dec);
+    if (d->fmt) avformat_close_input(&d->fmt);
+    free(d);
+}

@@ -8,10 +8,14 @@ import 'package:path_provider/path_provider.dart';
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
 import '../features/deep_search/models/deep_search_models.dart';
+import '../features/dual_player/models/dual_player_models.dart';
+import '../features/duplicates/models/duplicates_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
 import '../src/rust/api/compare.dart' as frb_compare;
 import '../src/rust/api/cover_editor.dart' as frb;
 import '../src/rust/api/deep_search.dart' as frb_search;
+import '../src/rust/api/dual_player.dart' as frb_dual;
+import '../src/rust/api/duplicates.dart' as frb_dups;
 import '../src/rust/api/laqtat.dart' as frb_laqtat;
 import '../src/rust/frb_generated.dart';
 import 'media_engine.dart';
@@ -547,6 +551,135 @@ class NativeMediaEngine implements MediaEngine {
       return false;
     }
     return false;
+  }
+
+  @override
+  Future<DualPlayerSessionInfo> dualPlayerOpen({
+    required String sessionId,
+    required PickedMediaFile video1,
+    required PickedMediaFile video2,
+    required int maxWidth,
+  }) async {
+    await ensureInitialized();
+    final p1 = video1.filePath;
+    final p2 = video2.filePath;
+    if (p1 == null || p1.isEmpty || p2 == null || p2.isEmpty) {
+      throw ArgumentError('NativeMediaEngine requires valid video file paths');
+    }
+    final info = await frb_dual.dualPlayerOpen(
+      sessionId: sessionId,
+      path1: p1,
+      path2: p2,
+      maxWidth: maxWidth,
+    );
+    return DualPlayerSessionInfo(
+      duration1Ms: info.duration1Ms,
+      duration2Ms: info.duration2Ms,
+      maxDurationMs: info.maxDurationMs,
+      srcWidth1: info.srcWidth1,
+      srcHeight1: info.srcHeight1,
+      fps1: info.fps1,
+      srcWidth2: info.srcWidth2,
+      srcHeight2: info.srcHeight2,
+      fps2: info.fps2,
+      initialFrame1: _mapDualFrame(info.initialFrame1),
+      initialFrame2: _mapDualFrame(info.initialFrame2),
+    );
+  }
+
+  @override
+  Future<DualFramePairResult> dualPlayerSeek({
+    required String sessionId,
+    required int targetMs,
+  }) async {
+    await ensureInitialized();
+    final pair = await frb_dual.dualPlayerSeek(
+      sessionId: sessionId,
+      targetMs: targetMs,
+    );
+    return DualFramePairResult(
+      frame1: _mapDualFrame(pair.frame1),
+      frame2: _mapDualFrame(pair.frame2),
+    );
+  }
+
+  @override
+  Future<DualFramePairResult> dualPlayerStepNext({
+    required String sessionId,
+    required int targetMs,
+  }) async {
+    await ensureInitialized();
+    final pair = await frb_dual.dualPlayerStepNext(
+      sessionId: sessionId,
+      targetMs: targetMs,
+    );
+    return DualFramePairResult(
+      frame1: _mapDualFrame(pair.frame1),
+      frame2: _mapDualFrame(pair.frame2),
+    );
+  }
+
+  @override
+  Future<void> dualPlayerClose(String sessionId) async {
+    await ensureInitialized();
+    await frb_dual.dualPlayerClose(sessionId: sessionId);
+  }
+
+  DualFrameSample _mapDualFrame(frb_dual.DualPlayerFrameData f) {
+    return DualFrameSample(
+      rgbaBytes: f.rgbaBytes,
+      width: f.width,
+      height: f.height,
+      ptsMs: f.ptsMs,
+      eof: f.eof,
+    );
+  }
+
+  @override
+  Stream<DuplicateScanProgressEvent> scanDuplicatesDirectory({
+    required String jobId,
+    required String rootDir,
+  }) async* {
+    await ensureInitialized();
+    final stream = frb_dups.scanDuplicatesDirectory(
+      jobId: jobId,
+      rootDir: rootDir,
+    );
+    await for (final event in stream) {
+      yield DuplicateScanProgressEvent(
+        scannedFiles: event.scannedFiles,
+        candidateFiles: event.candidateFiles,
+        hashedFiles: event.hashedFiles,
+        totalDuplicateFiles: event.totalDuplicateFiles,
+        totalWastedBytes: event.totalWastedBytes,
+        done: event.done,
+        error: event.error,
+        groups: [
+          for (final g in event.duplicateGroups)
+            DuplicateGroup(
+              category: DuplicateCategory.fromInt(g.category),
+              sizeBytes: g.sizeBytes,
+              wastedBytes: g.wastedBytes,
+              sha256Prefix: g.sha256Prefix,
+              files: [
+                for (final f in g.files)
+                  DuplicateFileEntry(
+                    name: f.name,
+                    fullPath: f.fullPath,
+                    parentDir: f.parentDir,
+                    relativePath: f.relativePath,
+                  ),
+              ],
+            ),
+        ],
+      );
+    }
+  }
+
+  @override
+  Future<void> deleteDuplicateFile(String fullPath) async {
+    await ensureInitialized();
+    await frb_dups.deleteFileAtPath(path: fullPath);
   }
 
   @override

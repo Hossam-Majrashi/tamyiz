@@ -73,6 +73,34 @@ class _AppRouteIconPainter extends CustomPainter {
           paint,
         );
 
+      case AppRoute.dualPlayer:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(2.5, 5, 8.5, 14),
+            const Radius.circular(1.5),
+          ),
+          paint,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(13, 5, 8.5, 14),
+            const Radius.circular(1.5),
+          ),
+          paint,
+        );
+        final tri1 = Path()
+          ..moveTo(5.8, 9.5)
+          ..lineTo(9.2, 12)
+          ..lineTo(5.8, 14.5)
+          ..close();
+        final tri2 = Path()
+          ..moveTo(16.2, 9.5)
+          ..lineTo(19.6, 12)
+          ..lineTo(16.2, 14.5)
+          ..close();
+        canvas.drawPath(tri1, paint);
+        canvas.drawPath(tri2, paint);
+
       case AppRoute.laqtat:
         const rects = [
           Rect.fromLTWH(3, 3, 8, 8),
@@ -102,6 +130,22 @@ class _AppRouteIconPainter extends CustomPainter {
         canvas.drawLine(
           const Offset(16.1, 16.1),
           const Offset(21, 21),
+          paint,
+        );
+
+      case AppRoute.duplicates:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(4, 7, 11, 13),
+            const Radius.circular(2),
+          ),
+          paint,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(9, 4, 11, 13),
+            const Radius.circular(2),
+          ),
           paint,
         );
 

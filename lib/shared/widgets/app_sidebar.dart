@@ -58,6 +58,12 @@ class AppSidebar extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           _SidebarItem(
+            route: AppRoute.dualPlayer,
+            selected: activeRoute == AppRoute.dualPlayer,
+            onTap: () => onSelectRoute(AppRoute.dualPlayer),
+          ),
+          const SizedBox(height: 4),
+          _SidebarItem(
             route: AppRoute.laqtat,
             selected: activeRoute == AppRoute.laqtat,
             onTap: () => onSelectRoute(AppRoute.laqtat),
@@ -73,6 +79,12 @@ class AppSidebar extends StatelessWidget {
             route: AppRoute.deepSearch,
             selected: activeRoute == AppRoute.deepSearch,
             onTap: () => onSelectRoute(AppRoute.deepSearch),
+          ),
+          const SizedBox(height: 4),
+          _SidebarItem(
+            route: AppRoute.duplicates,
+            selected: activeRoute == AppRoute.duplicates,
+            onTap: () => onSelectRoute(AppRoute.duplicates),
           ),
           const Spacer(),
           _SidebarItem(

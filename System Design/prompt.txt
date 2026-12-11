@@ -3,22 +3,26 @@ Arabic (RTL) & English (LTR) UI, switchable in Settings, dark theme only.
 
 ## Concept
 One app that replaces several small tools. Home screen shows tool cards.
-Desktop/Web: right-side sidebar (Home, the 4 tools, Settings at the bottom); each tool opens inside the same window.
+Desktop/Web: right-side sidebar (Home, Quality Compare, Dual Player, Laqtat, Cover Editor, Deep Search, Duplicate Finder, Settings at the bottom); each tool opens inside the same window.
 Mobile: bottom navigation bar with the same items.
 
 ## Tools
 1. Video Quality Compare: pick two videos, sample frames at the same moments, measure sharpness, blockiness, real vs upscaled resolution, bitrate/codec/FPS, then show a verdict ("Video 2 is better") with 3 numeric reasons and a metrics table. Visual compare screen: side-by-side, wipe slider, A/B toggle, diff heatmap, synced zoom/pan (FilterQuality.none above 2x), frame strip. Follow the attached system design document exactly.
-2. Laqtat: pick a video, extract 4/8/16 evenly spaced frames, show them in a grid with timestamps, grid quality (standard/high), regenerate (R), export as ONE image (PNG/JPG).
-3. Cover Editor (audio AND video files: MP3, M4A, FLAC, MP4, MKV):
+2. Dual Video Player (تشغيل فيديوهين — directly under Quality Compare): pick two videos, play them side-by-side in a 50/50 split filling the viewport with each video's filename shown at the top, a unified bottom scrub/seek slider controlling both videos together, and Spacebar to play/pause both simultaneously for live visual quality inspection.
+3. Laqtat: pick a video, extract 4/8/16 evenly spaced frames, show them in a grid with timestamps, grid quality (standard/high), regenerate (R), export as ONE image (PNG/JPG).
+4. Cover Editor (audio AND video files: MP3, M4A, FLAC, MP4, MKV):
    - show current cover with size info, contain/fill toggle, pick new image, download cover, delete cover
    - edit metadata: title, artist, album; save to the file without re-encoding
    - video files only: "capture frame as cover" with a time slider + "use this frame" button
-4. Deep Search (البحث الشامل):
+5. Deep Search (البحث الشامل):
    - pick a folder via system picker and search recursively across folder names, filenames, and file contents
    - smart Arabic normalization (أ/إ/آ/ٱ -> ا, ة -> ه, ى -> ي, strip diacritics) + case-insensitive Latin matching
    - filter by All / Folders / Filenames / Content with matched line & snippet preview
    - double-click a result (or tap "Open Location") to open the containing folder directly
-5. Settings:
+6. Duplicate Finder (كشف التكرار — last tool before Settings):
+   - pick a folder via system picker and find exact duplicate files (videos, images, documents/other files) grouped by size + SHA-256 content hash
+   - show wasted reclaimable space, category filters (All / Videos / Images / Files), double-click to open folder location, and safe duplicate removal with confirmation.
+7. Settings:
    - language toggle (العربية / English) switching UI text and RTL/LTR directionality
    - app/engine/privacy/platform cards
    - at the end of Settings: Developer card with Name: `حسام حسن مجرشي` (kept identical in all languages), Email: `Hossam.Majrashi@gmail.com`, Website: `https://hossam-majrashi.github.io/Works/`
@@ -33,7 +37,7 @@ Mobile: bottom navigation bar with the same items.
 ## Design
 Match the attached screenshots.
 Colors: background #212327, cards #232627, borders #3A3D42, text #E8E8EA, muted text #A3A6AB.
-Tool accents: Compare #6FA8FF, Laqtat #8B8BF7, Cover Editor #22C48A, Deep Search #FFA24C.
+Tool accents: Compare #6FA8FF, Dual Player #38BDF8, Laqtat #8B8BF7, Cover Editor #22C48A, Deep Search #FFA24C, Duplicate Finder #F472B6.
 Font: IBM Plex Sans Arabic. Touch targets ≥ 44px.
 
 ## Order of work

@@ -11,6 +11,10 @@ Anything left out is listed below.
 - `CoversVideoDesktop.dc.html`
 - `CoversVideoMobile.dc.html`
 - `Desktop.dc.html`
+- `DualPlayerDesktop.dc.html`
+- `DualPlayerMobile.dc.html`
+- `DuplicatesDesktop.dc.html`
+- `DuplicatesMobile.dc.html`
 - `HomeDesktop.dc.html`
 - `HomeMobile.dc.html`
 - `LaqtatDesktop.dc.html`

@@ -16,9 +16,11 @@ abstract final class AppColors {
 
   static const Color compareAccent = Color(0xFF6FA8FF);
   static const Color compareSecondaryAccent = Color(0xFFFFA24C);
+  static const Color dualPlayerAccent = Color(0xFF38BDF8);
   static const Color laqtatAccent = Color(0xFF8B8BF7);
   static const Color coverEditorAccent = Color(0xFF22C48A);
   static const Color deepSearchAccent = Color(0xFFFFA24C);
+  static const Color duplicatesAccent = Color(0xFFF472B6);
 
   static const Color danger = Color(0xFFFF7A7A);
 }

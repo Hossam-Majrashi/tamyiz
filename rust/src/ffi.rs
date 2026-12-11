@@ -117,6 +117,30 @@ extern "C" {
     ) -> *mut TamyizCompareSampleBatch;
 
     pub fn tamyiz_free_compare_batch(batch: *mut TamyizCompareSampleBatch);
+
+    pub fn tamyiz_deck_open(
+        path: *const c_char,
+        max_width: i32,
+        out_duration_ms: *mut i64,
+        out_src_width: *mut i32,
+        out_src_height: *mut i32,
+        out_fps: *mut f64,
+        error_out: *mut *mut c_char,
+    ) -> *mut c_void;
+
+    pub fn tamyiz_deck_step(
+        deck: *mut c_void,
+        target_ms: i64,
+        seek_first: i32,
+        out_len: *mut i32,
+        out_w: *mut i32,
+        out_h: *mut i32,
+        out_pts_ms: *mut i64,
+        out_eof: *mut i32,
+        error_out: *mut *mut c_char,
+    ) -> *const u8;
+
+    pub fn tamyiz_deck_close(deck: *mut c_void);
 }
 
 #[repr(C)]

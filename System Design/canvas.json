@@ -143,6 +143,40 @@
       "w": 390,
       "h": 844,
       "title": "البحث الشامل — الجوال"
+    },
+    {
+      "file": "DualPlayerDesktop.dc.html",
+      "x": 0,
+      "y": 8224,
+      "w": 1280,
+      "h": 800,
+      "title": "تشغيل فيديوهين — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "DualPlayerMobile.dc.html",
+      "x": 1360,
+      "y": 8224,
+      "w": 390,
+      "h": 844,
+      "title": "تشغيل فيديوهين — الجوال"
+    },
+    {
+      "file": "DuplicatesDesktop.dc.html",
+      "x": 0,
+      "y": 9348,
+      "w": 1280,
+      "h": 800,
+      "title": "كشف التكرار — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "DuplicatesMobile.dc.html",
+      "x": 1360,
+      "y": 9348,
+      "w": 390,
+      "h": 844,
+      "title": "كشف التكرار — الجوال"
     }
   ],
   "annotations": [
@@ -207,6 +241,24 @@
       "w": 240,
       "maxW": 1750,
       "text": "البحث الشامل",
+      "kind": "title1"
+    },
+    {
+      "id": "dual",
+      "x": 0,
+      "y": 7964,
+      "w": 240,
+      "maxW": 1750,
+      "text": "تشغيل فيديوهين",
+      "kind": "title1"
+    },
+    {
+      "id": "dups",
+      "x": 0,
+      "y": 9088,
+      "w": 240,
+      "maxW": 1750,
+      "text": "كشف التكرار",
       "kind": "title1"
     }
   ],

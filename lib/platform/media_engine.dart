@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
 import '../features/deep_search/models/deep_search_models.dart';
+import '../features/dual_player/models/dual_player_models.dart';
+import '../features/duplicates/models/duplicates_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
 import 'media_engine_stub.dart'
     if (dart.library.io) 'media_engine_native.dart'
@@ -102,6 +104,32 @@ abstract class MediaEngine {
     required String parentDir,
     required bool isDirectory,
   });
+
+  Future<DualPlayerSessionInfo> dualPlayerOpen({
+    required String sessionId,
+    required PickedMediaFile video1,
+    required PickedMediaFile video2,
+    required int maxWidth,
+  });
+
+  Future<DualFramePairResult> dualPlayerSeek({
+    required String sessionId,
+    required int targetMs,
+  });
+
+  Future<DualFramePairResult> dualPlayerStepNext({
+    required String sessionId,
+    required int targetMs,
+  });
+
+  Future<void> dualPlayerClose(String sessionId);
+
+  Stream<DuplicateScanProgressEvent> scanDuplicatesDirectory({
+    required String jobId,
+    required String rootDir,
+  });
+
+  Future<void> deleteDuplicateFile(String fullPath);
 
   Future<void> cancelJob(String jobId);
 }

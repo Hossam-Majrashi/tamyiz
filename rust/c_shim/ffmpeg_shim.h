@@ -147,6 +147,32 @@ TamyizCompareSampleBatch* tamyiz_sample_video_compare(
 
 void tamyiz_free_compare_batch(TamyizCompareSampleBatch* batch);
 
+typedef struct TamyizVideoDeck TamyizVideoDeck;
+
+TamyizVideoDeck* tamyiz_deck_open(
+    const char* path,
+    int32_t max_width,
+    int64_t* out_duration_ms,
+    int32_t* out_src_width,
+    int32_t* out_src_height,
+    double* out_fps,
+    char** error_out
+);
+
+const uint8_t* tamyiz_deck_step(
+    TamyizVideoDeck* deck,
+    int64_t target_ms,
+    int32_t seek_first,
+    int32_t* out_len,
+    int32_t* out_w,
+    int32_t* out_h,
+    int64_t* out_pts_ms,
+    int32_t* out_eof,
+    char** error_out
+);
+
+void tamyiz_deck_close(TamyizVideoDeck* deck);
+
 #ifdef __cplusplus
 }
 #endif

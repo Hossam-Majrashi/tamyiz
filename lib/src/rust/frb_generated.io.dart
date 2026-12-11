@@ -6,6 +6,8 @@
 import 'api/compare.dart';
 import 'api/cover_editor.dart';
 import 'api/deep_search.dart';
+import 'api/dual_player.dart';
+import 'api/duplicates.dart';
 import 'api/laqtat.dart';
 
 import 'dart:async';
@@ -38,6 +40,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustStreamSink<DeepSearchProgress>
   dco_decode_StreamSink_deep_search_progress_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<DuplicateScanProgress>
+  dco_decode_StreamSink_duplicate_scan_progress_Sse(dynamic raw);
 
   @protected
   RustStreamSink<LaqtatExtractProgress>
@@ -82,6 +88,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DeepSearchProgress dco_decode_deep_search_progress(dynamic raw);
 
   @protected
+  DualPlayerFrameData dco_decode_dual_player_frame_data(dynamic raw);
+
+  @protected
+  DualPlayerFramePair dco_decode_dual_player_frame_pair(dynamic raw);
+
+  @protected
+  DualPlayerInfo dco_decode_dual_player_info(dynamic raw);
+
+  @protected
+  DuplicateGroupData dco_decode_duplicate_group_data(dynamic raw);
+
+  @protected
+  DuplicateItemData dco_decode_duplicate_item_data(dynamic raw);
+
+  @protected
+  DuplicateScanProgress dco_decode_duplicate_scan_progress(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
 
   @protected
@@ -113,6 +137,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DeepSearchHitData> dco_decode_list_deep_search_hit_data(dynamic raw);
+
+  @protected
+  List<DuplicateGroupData> dco_decode_list_duplicate_group_data(dynamic raw);
+
+  @protected
+  List<DuplicateItemData> dco_decode_list_duplicate_item_data(dynamic raw);
 
   @protected
   List<LaqtatFrameData> dco_decode_list_laqtat_frame_data(dynamic raw);
@@ -170,6 +200,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustStreamSink<DeepSearchProgress>
   sse_decode_StreamSink_deep_search_progress_Sse(SseDeserializer deserializer);
+
+  @protected
+  RustStreamSink<DuplicateScanProgress>
+  sse_decode_StreamSink_duplicate_scan_progress_Sse(
+    SseDeserializer deserializer,
+  );
 
   @protected
   RustStreamSink<LaqtatExtractProgress>
@@ -230,6 +266,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DualPlayerFrameData sse_decode_dual_player_frame_data(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DualPlayerFramePair sse_decode_dual_player_frame_pair(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DualPlayerInfo sse_decode_dual_player_info(SseDeserializer deserializer);
+
+  @protected
+  DuplicateGroupData sse_decode_duplicate_group_data(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DuplicateItemData sse_decode_duplicate_item_data(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DuplicateScanProgress sse_decode_duplicate_scan_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
@@ -267,6 +331,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DeepSearchHitData> sse_decode_list_deep_search_hit_data(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DuplicateGroupData> sse_decode_list_duplicate_group_data(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DuplicateItemData> sse_decode_list_duplicate_item_data(
     SseDeserializer deserializer,
   );
 
@@ -335,6 +409,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_StreamSink_deep_search_progress_Sse(
     RustStreamSink<DeepSearchProgress> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_duplicate_scan_progress_Sse(
+    RustStreamSink<DuplicateScanProgress> self,
     SseSerializer serializer,
   );
 
@@ -411,6 +491,42 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_dual_player_frame_data(
+    DualPlayerFrameData self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_dual_player_frame_pair(
+    DualPlayerFramePair self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_dual_player_info(
+    DualPlayerInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_duplicate_group_data(
+    DuplicateGroupData self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_duplicate_item_data(
+    DuplicateItemData self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_duplicate_scan_progress(
+    DuplicateScanProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
@@ -458,6 +574,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_deep_search_hit_data(
     List<DeepSearchHitData> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_duplicate_group_data(
+    List<DuplicateGroupData> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_duplicate_item_data(
+    List<DuplicateItemData> self,
     SseSerializer serializer,
   );
 

@@ -6,6 +6,8 @@
 import 'api/compare.dart';
 import 'api/cover_editor.dart';
 import 'api/deep_search.dart';
+import 'api/dual_player.dart';
+import 'api/duplicates.dart';
 import 'api/laqtat.dart';
 
 import 'dart:async';
@@ -70,7 +72,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 2043433763;
+  int get rustContentHash => 1028319072;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -110,6 +112,27 @@ abstract class RustLibApi extends BaseApi {
     required String query,
   });
 
+  Future<void> crateApiDuplicatesDeleteFileAtPath({required String path});
+
+  Future<void> crateApiDualPlayerDualPlayerClose({required String sessionId});
+
+  Future<DualPlayerInfo> crateApiDualPlayerDualPlayerOpen({
+    required String sessionId,
+    required String path1,
+    required String path2,
+    required int maxWidth,
+  });
+
+  Future<DualPlayerFramePair> crateApiDualPlayerDualPlayerSeek({
+    required String sessionId,
+    required PlatformInt64 targetMs,
+  });
+
+  Future<DualPlayerFramePair> crateApiDualPlayerDualPlayerStepNext({
+    required String sessionId,
+    required PlatformInt64 targetMs,
+  });
+
   Future<Uint8List> crateApiLaqtatExportLaqtatSheet({
     required List<LaqtatTileInput> tiles,
     required bool isPng,
@@ -147,6 +170,11 @@ abstract class RustLibApi extends BaseApi {
     required CoverSaveAction coverAction,
     Uint8List? coverBytes,
     required String coverMime,
+  });
+
+  Stream<DuplicateScanProgress> crateApiDuplicatesScanDuplicatesDirectory({
+    required String jobId,
+    required String rootDir,
   });
 }
 
@@ -352,6 +380,174 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiDuplicatesDeleteFileAtPath({required String path}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiDuplicatesDeleteFileAtPathConstMeta,
+        argValues: [path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDuplicatesDeleteFileAtPathConstMeta =>
+      const TaskConstMeta(debugName: "delete_file_at_path", argNames: ["path"]);
+
+  @override
+  Future<void> crateApiDualPlayerDualPlayerClose({required String sessionId}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(sessionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiDualPlayerDualPlayerCloseConstMeta,
+        argValues: [sessionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDualPlayerDualPlayerCloseConstMeta =>
+      const TaskConstMeta(
+        debugName: "dual_player_close",
+        argNames: ["sessionId"],
+      );
+
+  @override
+  Future<DualPlayerInfo> crateApiDualPlayerDualPlayerOpen({
+    required String sessionId,
+    required String path1,
+    required String path2,
+    required int maxWidth,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(sessionId, serializer);
+          sse_encode_String(path1, serializer);
+          sse_encode_String(path2, serializer);
+          sse_encode_i_32(maxWidth, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_dual_player_info,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiDualPlayerDualPlayerOpenConstMeta,
+        argValues: [sessionId, path1, path2, maxWidth],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDualPlayerDualPlayerOpenConstMeta =>
+      const TaskConstMeta(
+        debugName: "dual_player_open",
+        argNames: ["sessionId", "path1", "path2", "maxWidth"],
+      );
+
+  @override
+  Future<DualPlayerFramePair> crateApiDualPlayerDualPlayerSeek({
+    required String sessionId,
+    required PlatformInt64 targetMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(sessionId, serializer);
+          sse_encode_i_64(targetMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_dual_player_frame_pair,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiDualPlayerDualPlayerSeekConstMeta,
+        argValues: [sessionId, targetMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDualPlayerDualPlayerSeekConstMeta =>
+      const TaskConstMeta(
+        debugName: "dual_player_seek",
+        argNames: ["sessionId", "targetMs"],
+      );
+
+  @override
+  Future<DualPlayerFramePair> crateApiDualPlayerDualPlayerStepNext({
+    required String sessionId,
+    required PlatformInt64 targetMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(sessionId, serializer);
+          sse_encode_i_64(targetMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_dual_player_frame_pair,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiDualPlayerDualPlayerStepNextConstMeta,
+        argValues: [sessionId, targetMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDualPlayerDualPlayerStepNextConstMeta =>
+      const TaskConstMeta(
+        debugName: "dual_player_step_next",
+        argNames: ["sessionId", "targetMs"],
+      );
+
+  @override
   Future<Uint8List> crateApiLaqtatExportLaqtatSheet({
     required List<LaqtatTileInput> tiles,
     required bool isPng,
@@ -365,7 +561,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 11,
             port: port_,
           );
         },
@@ -409,7 +605,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 7,
+              funcId: 12,
               port: port_,
             );
           },
@@ -444,7 +640,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 13,
             port: port_,
           );
         },
@@ -477,7 +673,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 14,
             port: port_,
           );
         },
@@ -510,7 +706,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 15,
             port: port_,
           );
         },
@@ -540,7 +736,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 16,
             port: port_,
           );
         },
@@ -592,7 +788,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 12,
+              funcId: 17,
               port: port_,
             );
           },
@@ -637,6 +833,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         ],
       );
 
+  @override
+  Stream<DuplicateScanProgress> crateApiDuplicatesScanDuplicatesDirectory({
+    required String jobId,
+    required String rootDir,
+  }) {
+    final sink = RustStreamSink<DuplicateScanProgress>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_String(jobId, serializer);
+            sse_encode_String(rootDir, serializer);
+            sse_encode_StreamSink_duplicate_scan_progress_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 18,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: null,
+          ),
+          constMeta: kCrateApiDuplicatesScanDuplicatesDirectoryConstMeta,
+          argValues: [jobId, rootDir, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiDuplicatesScanDuplicatesDirectoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "scan_duplicates_directory",
+        argNames: ["jobId", "rootDir", "sink"],
+      );
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -660,6 +896,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   RustStreamSink<DeepSearchProgress>
   dco_decode_StreamSink_deep_search_progress_Sse(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<DuplicateScanProgress>
+  dco_decode_StreamSink_duplicate_scan_progress_Sse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
   }
@@ -831,6 +1074,101 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DualPlayerFrameData dco_decode_dual_player_frame_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return DualPlayerFrameData(
+      rgbaBytes: dco_decode_list_prim_u_8_strict(arr[0]),
+      width: dco_decode_i_32(arr[1]),
+      height: dco_decode_i_32(arr[2]),
+      ptsMs: dco_decode_i_64(arr[3]),
+      eof: dco_decode_bool(arr[4]),
+    );
+  }
+
+  @protected
+  DualPlayerFramePair dco_decode_dual_player_frame_pair(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return DualPlayerFramePair(
+      frame1: dco_decode_dual_player_frame_data(arr[0]),
+      frame2: dco_decode_dual_player_frame_data(arr[1]),
+    );
+  }
+
+  @protected
+  DualPlayerInfo dco_decode_dual_player_info(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    return DualPlayerInfo(
+      duration1Ms: dco_decode_i_64(arr[0]),
+      duration2Ms: dco_decode_i_64(arr[1]),
+      maxDurationMs: dco_decode_i_64(arr[2]),
+      srcWidth1: dco_decode_i_32(arr[3]),
+      srcHeight1: dco_decode_i_32(arr[4]),
+      fps1: dco_decode_f_64(arr[5]),
+      srcWidth2: dco_decode_i_32(arr[6]),
+      srcHeight2: dco_decode_i_32(arr[7]),
+      fps2: dco_decode_f_64(arr[8]),
+      initialFrame1: dco_decode_dual_player_frame_data(arr[9]),
+      initialFrame2: dco_decode_dual_player_frame_data(arr[10]),
+    );
+  }
+
+  @protected
+  DuplicateGroupData dco_decode_duplicate_group_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return DuplicateGroupData(
+      category: dco_decode_i_32(arr[0]),
+      sizeBytes: dco_decode_i_64(arr[1]),
+      wastedBytes: dco_decode_i_64(arr[2]),
+      sha256Prefix: dco_decode_String(arr[3]),
+      files: dco_decode_list_duplicate_item_data(arr[4]),
+    );
+  }
+
+  @protected
+  DuplicateItemData dco_decode_duplicate_item_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return DuplicateItemData(
+      name: dco_decode_String(arr[0]),
+      fullPath: dco_decode_String(arr[1]),
+      parentDir: dco_decode_String(arr[2]),
+      relativePath: dco_decode_String(arr[3]),
+    );
+  }
+
+  @protected
+  DuplicateScanProgress dco_decode_duplicate_scan_progress(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return DuplicateScanProgress(
+      scannedFiles: dco_decode_i_32(arr[0]),
+      candidateFiles: dco_decode_i_32(arr[1]),
+      hashedFiles: dco_decode_i_32(arr[2]),
+      duplicateGroups: dco_decode_list_duplicate_group_data(arr[3]),
+      totalDuplicateFiles: dco_decode_i_32(arr[4]),
+      totalWastedBytes: dco_decode_i_64(arr[5]),
+      done: dco_decode_bool(arr[6]),
+      error: dco_decode_opt_String(arr[7]),
+    );
+  }
+
+  @protected
   double dco_decode_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
@@ -932,6 +1270,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<DeepSearchHitData> dco_decode_list_deep_search_hit_data(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_deep_search_hit_data).toList();
+  }
+
+  @protected
+  List<DuplicateGroupData> dco_decode_list_duplicate_group_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_duplicate_group_data).toList();
+  }
+
+  @protected
+  List<DuplicateItemData> dco_decode_list_duplicate_item_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_duplicate_item_data).toList();
   }
 
   @protected
@@ -1057,6 +1407,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   RustStreamSink<DeepSearchProgress>
   sse_decode_StreamSink_deep_search_progress_Sse(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<DuplicateScanProgress>
+  sse_decode_StreamSink_duplicate_scan_progress_Sse(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     throw UnimplementedError('Unreachable ()');
   }
@@ -1280,6 +1639,127 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DualPlayerFrameData sse_decode_dual_player_frame_data(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_rgbaBytes = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_width = sse_decode_i_32(deserializer);
+    var var_height = sse_decode_i_32(deserializer);
+    var var_ptsMs = sse_decode_i_64(deserializer);
+    var var_eof = sse_decode_bool(deserializer);
+    return DualPlayerFrameData(
+      rgbaBytes: var_rgbaBytes,
+      width: var_width,
+      height: var_height,
+      ptsMs: var_ptsMs,
+      eof: var_eof,
+    );
+  }
+
+  @protected
+  DualPlayerFramePair sse_decode_dual_player_frame_pair(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_frame1 = sse_decode_dual_player_frame_data(deserializer);
+    var var_frame2 = sse_decode_dual_player_frame_data(deserializer);
+    return DualPlayerFramePair(frame1: var_frame1, frame2: var_frame2);
+  }
+
+  @protected
+  DualPlayerInfo sse_decode_dual_player_info(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_duration1Ms = sse_decode_i_64(deserializer);
+    var var_duration2Ms = sse_decode_i_64(deserializer);
+    var var_maxDurationMs = sse_decode_i_64(deserializer);
+    var var_srcWidth1 = sse_decode_i_32(deserializer);
+    var var_srcHeight1 = sse_decode_i_32(deserializer);
+    var var_fps1 = sse_decode_f_64(deserializer);
+    var var_srcWidth2 = sse_decode_i_32(deserializer);
+    var var_srcHeight2 = sse_decode_i_32(deserializer);
+    var var_fps2 = sse_decode_f_64(deserializer);
+    var var_initialFrame1 = sse_decode_dual_player_frame_data(deserializer);
+    var var_initialFrame2 = sse_decode_dual_player_frame_data(deserializer);
+    return DualPlayerInfo(
+      duration1Ms: var_duration1Ms,
+      duration2Ms: var_duration2Ms,
+      maxDurationMs: var_maxDurationMs,
+      srcWidth1: var_srcWidth1,
+      srcHeight1: var_srcHeight1,
+      fps1: var_fps1,
+      srcWidth2: var_srcWidth2,
+      srcHeight2: var_srcHeight2,
+      fps2: var_fps2,
+      initialFrame1: var_initialFrame1,
+      initialFrame2: var_initialFrame2,
+    );
+  }
+
+  @protected
+  DuplicateGroupData sse_decode_duplicate_group_data(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_category = sse_decode_i_32(deserializer);
+    var var_sizeBytes = sse_decode_i_64(deserializer);
+    var var_wastedBytes = sse_decode_i_64(deserializer);
+    var var_sha256Prefix = sse_decode_String(deserializer);
+    var var_files = sse_decode_list_duplicate_item_data(deserializer);
+    return DuplicateGroupData(
+      category: var_category,
+      sizeBytes: var_sizeBytes,
+      wastedBytes: var_wastedBytes,
+      sha256Prefix: var_sha256Prefix,
+      files: var_files,
+    );
+  }
+
+  @protected
+  DuplicateItemData sse_decode_duplicate_item_data(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_fullPath = sse_decode_String(deserializer);
+    var var_parentDir = sse_decode_String(deserializer);
+    var var_relativePath = sse_decode_String(deserializer);
+    return DuplicateItemData(
+      name: var_name,
+      fullPath: var_fullPath,
+      parentDir: var_parentDir,
+      relativePath: var_relativePath,
+    );
+  }
+
+  @protected
+  DuplicateScanProgress sse_decode_duplicate_scan_progress(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_scannedFiles = sse_decode_i_32(deserializer);
+    var var_candidateFiles = sse_decode_i_32(deserializer);
+    var var_hashedFiles = sse_decode_i_32(deserializer);
+    var var_duplicateGroups = sse_decode_list_duplicate_group_data(
+      deserializer,
+    );
+    var var_totalDuplicateFiles = sse_decode_i_32(deserializer);
+    var var_totalWastedBytes = sse_decode_i_64(deserializer);
+    var var_done = sse_decode_bool(deserializer);
+    var var_error = sse_decode_opt_String(deserializer);
+    return DuplicateScanProgress(
+      scannedFiles: var_scannedFiles,
+      candidateFiles: var_candidateFiles,
+      hashedFiles: var_hashedFiles,
+      duplicateGroups: var_duplicateGroups,
+      totalDuplicateFiles: var_totalDuplicateFiles,
+      totalWastedBytes: var_totalWastedBytes,
+      done: var_done,
+      error: var_error,
+    );
+  }
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat64();
@@ -1407,6 +1887,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <DeepSearchHitData>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_deep_search_hit_data(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DuplicateGroupData> sse_decode_list_duplicate_group_data(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DuplicateGroupData>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_duplicate_group_data(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DuplicateItemData> sse_decode_list_duplicate_item_data(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DuplicateItemData>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_duplicate_item_data(deserializer));
     }
     return ans_;
   }
@@ -1613,6 +2121,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_StreamSink_duplicate_scan_progress_Sse(
+    RustStreamSink<DuplicateScanProgress> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_duplicate_scan_progress,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_StreamSink_laqtat_extract_progress_Sse(
     RustStreamSink<LaqtatExtractProgress> self,
     SseSerializer serializer,
@@ -1780,6 +2305,89 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_dual_player_frame_data(
+    DualPlayerFrameData self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_prim_u_8_strict(self.rgbaBytes, serializer);
+    sse_encode_i_32(self.width, serializer);
+    sse_encode_i_32(self.height, serializer);
+    sse_encode_i_64(self.ptsMs, serializer);
+    sse_encode_bool(self.eof, serializer);
+  }
+
+  @protected
+  void sse_encode_dual_player_frame_pair(
+    DualPlayerFramePair self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_dual_player_frame_data(self.frame1, serializer);
+    sse_encode_dual_player_frame_data(self.frame2, serializer);
+  }
+
+  @protected
+  void sse_encode_dual_player_info(
+    DualPlayerInfo self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.duration1Ms, serializer);
+    sse_encode_i_64(self.duration2Ms, serializer);
+    sse_encode_i_64(self.maxDurationMs, serializer);
+    sse_encode_i_32(self.srcWidth1, serializer);
+    sse_encode_i_32(self.srcHeight1, serializer);
+    sse_encode_f_64(self.fps1, serializer);
+    sse_encode_i_32(self.srcWidth2, serializer);
+    sse_encode_i_32(self.srcHeight2, serializer);
+    sse_encode_f_64(self.fps2, serializer);
+    sse_encode_dual_player_frame_data(self.initialFrame1, serializer);
+    sse_encode_dual_player_frame_data(self.initialFrame2, serializer);
+  }
+
+  @protected
+  void sse_encode_duplicate_group_data(
+    DuplicateGroupData self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.category, serializer);
+    sse_encode_i_64(self.sizeBytes, serializer);
+    sse_encode_i_64(self.wastedBytes, serializer);
+    sse_encode_String(self.sha256Prefix, serializer);
+    sse_encode_list_duplicate_item_data(self.files, serializer);
+  }
+
+  @protected
+  void sse_encode_duplicate_item_data(
+    DuplicateItemData self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.fullPath, serializer);
+    sse_encode_String(self.parentDir, serializer);
+    sse_encode_String(self.relativePath, serializer);
+  }
+
+  @protected
+  void sse_encode_duplicate_scan_progress(
+    DuplicateScanProgress self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.scannedFiles, serializer);
+    sse_encode_i_32(self.candidateFiles, serializer);
+    sse_encode_i_32(self.hashedFiles, serializer);
+    sse_encode_list_duplicate_group_data(self.duplicateGroups, serializer);
+    sse_encode_i_32(self.totalDuplicateFiles, serializer);
+    sse_encode_i_64(self.totalWastedBytes, serializer);
+    sse_encode_bool(self.done, serializer);
+    sse_encode_opt_String(self.error, serializer);
+  }
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putFloat64(self);
@@ -1882,6 +2490,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_deep_search_hit_data(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_duplicate_group_data(
+    List<DuplicateGroupData> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_duplicate_group_data(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_duplicate_item_data(
+    List<DuplicateItemData> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_duplicate_item_data(item, serializer);
     }
   }
 

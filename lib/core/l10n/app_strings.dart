@@ -54,6 +54,9 @@ abstract final class AppStrings {
   static String get navCompareFull =>
       isEnglish ? 'Quality Compare' : 'مقارنة الجودة';
   static String get navCompareShort => isEnglish ? 'Compare' : 'المقارنة';
+  static String get navDualPlayerFull =>
+      isEnglish ? 'Dual Player' : 'تشغيل فيديوهين';
+  static String get navDualPlayerShort => isEnglish ? 'Dual' : 'فيديوهين';
   static String get navLaqtat => isEnglish ? 'Laqtat' : 'لقطات';
   static String get navCoverEditorFull =>
       isEnglish ? 'Cover Editor' : 'محرر الأغلفة';
@@ -61,6 +64,9 @@ abstract final class AppStrings {
   static String get navDeepSearchFull =>
       isEnglish ? 'Deep Search' : 'البحث الشامل';
   static String get navDeepSearchShort => isEnglish ? 'Search' : 'البحث';
+  static String get navDuplicatesFull =>
+      isEnglish ? 'Duplicates' : 'كشف التكرار';
+  static String get navDuplicatesShort => isEnglish ? 'Dups' : 'التكرار';
   static String get navSettings => isEnglish ? 'Settings' : 'الإعدادات';
   static String get backLabel => isEnglish ? 'Back' : 'رجوع';
   static String get openTool => isEnglish ? 'Open' : 'فتح';
@@ -77,6 +83,9 @@ abstract final class AppStrings {
   static String get compareDescription => isEnglish
       ? 'Compares two videos and identifies the better one by sharpness, blocking, and real resolution.'
       : 'يقارن فيديوهين ويحدد الأفضل بالحدة والتكتل والدقة الحقيقية.';
+  static String get dualPlayerDescription => isEnglish
+      ? 'Plays two videos side-by-side in a 50/50 split with one shared seek bar and Spacebar toggle.'
+      : 'يشغل فيديوهين معاً في نصفين متزامنين بشريط تمرير واحد وزر مسافة.';
   static String get laqtatDescription => isEnglish
       ? 'Extracts 4, 8, or 16 frames from a video and stitches them into one image.'
       : 'يستخرج 4 أو 8 أو 16 لقطة من الفيديو ويجمعها في صورة واحدة.';
@@ -86,6 +95,9 @@ abstract final class AppStrings {
   static String get deepSearchDescription => isEnglish
       ? 'Searches folders, filenames, and file contents with smart Arabic normalization and double-click to open location.'
       : 'يبحث في المجلدات وأسماء الملفات ومحتواها مع توحيد الهمزات والتاء والهاء وفتح الموقع بنقرتين.';
+  static String get duplicatesDescription => isEnglish
+      ? 'Scans folders to detect exact duplicate videos, images, and files using size and SHA-256.'
+      : 'يفحص المجلدات لكشف الفيديوهات والصور والملفات المتكررة ومساحتها المهدورة.';
 
   // Web privacy notice
   static String get webPrivacyNotice => isEnglish
@@ -466,4 +478,73 @@ abstract final class AppStrings {
   static String deepSearchOpenFolderError(String path, Object err) => isEnglish
       ? 'Copied path ($path) because opening file manager failed: $err'
       : 'تم نسخ المسار ($path) لتعذر فتح مدير الملفات: $err';
+
+  // Dual Player
+  static String get dualPlayerPickVideo1 =>
+      isEnglish ? 'Select Video 1' : 'اختر الفيديو 1';
+  static String get dualPlayerPickVideo2 =>
+      isEnglish ? 'Select Video 2' : 'اختر الفيديو 2';
+  static String get dualPlayerChange => isEnglish ? 'Change' : 'تغيير';
+  static String get dualPlayerPlay => isEnglish ? 'Play' : 'تشغيل';
+  static String get dualPlayerPause => isEnglish ? 'Pause' : 'إيقاف';
+  static String get dualPlayerPlayPause =>
+      isEnglish ? 'Play / Pause' : 'تشغيل / إيقاف';
+  static String get dualPlayerHint => isEnglish
+      ? 'Space: Play/Pause both · ←/→: Seek ±5s · Drag slider for synced scrub'
+      : 'مسافة: تشغيل/إيقاف الاثنين معاً · ←/→: تقديم أو تأخير 5 ثوانٍ · اسحب الشريط للتنقل المتزامن';
+  static String get dualPlayerLoading =>
+      isEnglish ? 'Opening both videos...' : 'جاري تجهيز الفيديوهين للتشغيل المتزامن...';
+  static String get dualPlayerPickPrompt => isEnglish
+      ? 'Pick two videos to play them side-by-side at full width in sync.'
+      : 'اختر فيديوهين لتشغيلهما معاً بنصفين متساويين ومقارنة الصفاوة أثناء الحركة.';
+  static String dualPlayerOpenError(Object err) => isEnglish
+      ? 'Failed to open dual player: $err'
+      : 'تعذر فتح الفيديوهين: $err';
+
+  // Duplicates Finder
+  static String get duplicatesKindVideo => isEnglish ? 'Video' : 'فيديو';
+  static String get duplicatesKindImage => isEnglish ? 'Image' : 'صور';
+  static String get duplicatesKindFile => isEnglish ? 'File' : 'ملفات';
+  static String get duplicatesFilterAll => isEnglish ? 'All' : 'الكل';
+  static String get duplicatesFilterVideos => isEnglish ? 'Videos' : 'فيديو';
+  static String get duplicatesFilterImages => isEnglish ? 'Images' : 'صور';
+  static String get duplicatesFilterFiles => isEnglish ? 'Files' : 'ملفات';
+  static String get duplicatesRescan => isEnglish ? 'Rescan' : 'إعادة فحص';
+  static String get duplicatesEmptyTitle => isEnglish
+      ? 'Choose a folder to find duplicate videos, images, and files'
+      : 'اختر مجلداً لكشف الفيديوهات والصور والملفات المتكررة';
+  static String get duplicatesEmptyBody => isEnglish
+      ? 'Compares exact sizes and SHA-256 hashes locally, shows wasted storage, and lets you open folders or remove copies safely.'
+      : 'يفحص الحجم وبصمة SHA-256 محلياً لكشف الملفات المتطابقة، ويعرض المساحة المهدورة مع إمكانية فتح الموقع أو حذف النسخ الزائدة.';
+  static String duplicatesSummary(int groups, String wasted) => isEnglish
+      ? '$groups duplicate groups · $wasted wasted'
+      : '$groups مجموعات تكرار · $wasted مساحة مهدورة';
+  static String duplicatesScanning(int scanned, int candidates, int hashed) =>
+      isEnglish
+          ? 'Scanning $scanned files · Verifying $hashed / $candidates...'
+          : 'جاري فحص $scanned ملفاً · مطابقة $hashed / $candidates...';
+  static String duplicatesGroupMeta(int copies, String singleSize) => isEnglish
+      ? '$copies copies · $singleSize each'
+      : '$copies نسخ · $singleSize للنسخة';
+  static String duplicatesWastedBadge(String wasted) =>
+      isEnglish ? 'Wasted: $wasted' : 'مهدور: $wasted';
+  static String get duplicatesNoneFound => isEnglish
+      ? 'No duplicate files found in this folder.'
+      : 'لم يتم العثور على أي ملفات متكررة في هذا المجلد.';
+  static String get duplicatesDeleteConfirmTitle =>
+      isEnglish ? 'Delete Duplicate File?' : 'حذف الملف المكرر؟';
+  static String duplicatesDeleteConfirmBody(String path) => isEnglish
+      ? 'This permanently removes:\n$path'
+      : 'سيتم حذف هذا الملف نهائياً من الجهاز:\n$path';
+  static String get duplicatesDeletedStatus =>
+      isEnglish ? 'Duplicate file deleted' : 'تم حذف النسخة المكررة';
+  static String duplicatesDeleteError(Object err) =>
+      isEnglish ? 'Failed to delete file: $err' : 'تعذر حذف الملف: $err';
+  static String get duplicatesCancelled =>
+      isEnglish ? 'Duplicate scan cancelled' : 'تم إلغاء فحص التكرار';
+  static String duplicatesScanFailed(Object? err) =>
+      isEnglish ? 'Duplicate scan failed: $err' : 'تعذر فحص التكرار: $err';
+  static String get duplicatesWebDeleteUnsupported => isEnglish
+      ? 'Browser security prevents deleting local files directly; copy the path to remove it from your file manager.'
+      : 'المتصفح لا يسمح بحذف الملفات المحلية مباشرة؛ انسخ المسار لحذفه من مدير الملفات.';
 }

@@ -18,9 +18,11 @@ class HomeScreen extends StatelessWidget {
 
   static const List<AppRoute> _toolRoutes = [
     AppRoute.compare,
+    AppRoute.dualPlayer,
     AppRoute.laqtat,
     AppRoute.coverEditor,
     AppRoute.deepSearch,
+    AppRoute.duplicates,
   ];
 
   @override

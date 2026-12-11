@@ -12,6 +12,8 @@ import 'package:tamyiz/features/compare/models/compare_models.dart';
 import 'package:tamyiz/features/cover_editor/models/cover_editor_models.dart';
 import 'package:tamyiz/features/cover_editor/services/cover_editor_controller.dart';
 import 'package:tamyiz/features/deep_search/models/deep_search_models.dart';
+import 'package:tamyiz/features/dual_player/models/dual_player_models.dart';
+import 'package:tamyiz/features/duplicates/models/duplicates_models.dart';
 import 'package:tamyiz/features/laqtat/models/laqtat_models.dart';
 import 'package:tamyiz/platform/media_engine.dart';
 import 'package:tamyiz/platform/platform_info.dart';
@@ -160,6 +162,42 @@ class _FakeMediaEngine implements MediaEngine {
     required bool isDirectory,
   }) async =>
       true;
+
+  @override
+  Future<DualPlayerSessionInfo> dualPlayerOpen({
+    required String sessionId,
+    required PickedMediaFile video1,
+    required PickedMediaFile video2,
+    required int maxWidth,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<DualFramePairResult> dualPlayerSeek({
+    required String sessionId,
+    required int targetMs,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<DualFramePairResult> dualPlayerStepNext({
+    required String sessionId,
+    required int targetMs,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> dualPlayerClose(String sessionId) async {}
+
+  @override
+  Stream<DuplicateScanProgressEvent> scanDuplicatesDirectory({
+    required String jobId,
+    required String rootDir,
+  }) =>
+      const Stream.empty();
+
+  @override
+  Future<void> deleteDuplicateFile(String fullPath) async {}
 
   @override
   Future<void> cancelJob(String jobId) async {

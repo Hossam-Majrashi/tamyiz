@@ -12,6 +12,8 @@ import 'package:web/web.dart' as web;
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
 import '../features/deep_search/models/deep_search_models.dart';
+import '../features/dual_player/models/dual_player_models.dart';
+import '../features/duplicates/models/duplicates_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
 import 'media_engine.dart';
 
@@ -22,6 +24,7 @@ class WebMediaEngine implements MediaEngine {
   final Map<String, _PendingWorkerCall> _pending = {};
   final Map<String, List<web.File>> _pickedWebFolders = {};
   final Set<String> _cancelledSearchJobs = {};
+  final Map<String, _WebDualSession> _webDualSessions = {};
   int _seq = 0;
 
   @override
@@ -1305,6 +1308,287 @@ class WebMediaEngine implements MediaEngine {
     required bool isDirectory,
   }) async {
     return false;
+  }
+
+  @override
+  Future<DualPlayerSessionInfo> dualPlayerOpen({
+    required String sessionId,
+    required PickedMediaFile video1,
+    required PickedMediaFile video2,
+    required int maxWidth,
+  }) async {
+    final b1 = video1.bytes;
+    final b2 = video2.bytes;
+    if (b1 == null || b2 == null) {
+      throw ArgumentError('WebMediaEngine requires video bytes');
+    }
+
+    await dualPlayerClose(sessionId);
+    final deck1 = await _WebVideoDeck.open(b1, maxWidth);
+    final deck2 = await _WebVideoDeck.open(b2, maxWidth);
+    final session = _WebDualSession(deck1: deck1, deck2: deck2);
+    _webDualSessions[sessionId] = session;
+
+    final f1 = await deck1.captureAtMs(0);
+    final f2 = await deck2.captureAtMs(0);
+
+    return DualPlayerSessionInfo(
+      duration1Ms: deck1.durationMs,
+      duration2Ms: deck2.durationMs,
+      maxDurationMs: math.max(deck1.durationMs, deck2.durationMs),
+      srcWidth1: deck1.srcWidth,
+      srcHeight1: deck1.srcHeight,
+      fps1: 30,
+      srcWidth2: deck2.srcWidth,
+      srcHeight2: deck2.srcHeight,
+      fps2: 30,
+      initialFrame1: f1,
+      initialFrame2: f2,
+    );
+  }
+
+  @override
+  Future<DualFramePairResult> dualPlayerSeek({
+    required String sessionId,
+    required int targetMs,
+  }) async {
+    final session = _webDualSessions[sessionId];
+    if (session == null) {
+      throw StateError('Dual player session not found');
+    }
+    final results = await Future.wait([
+      session.deck1.captureAtMs(targetMs),
+      session.deck2.captureAtMs(targetMs),
+    ]);
+    return DualFramePairResult(frame1: results[0], frame2: results[1]);
+  }
+
+  @override
+  Future<DualFramePairResult> dualPlayerStepNext({
+    required String sessionId,
+    required int targetMs,
+  }) =>
+      dualPlayerSeek(sessionId: sessionId, targetMs: targetMs);
+
+  @override
+  Future<void> dualPlayerClose(String sessionId) async {
+    final removed = _webDualSessions.remove(sessionId);
+    removed?.dispose();
+  }
+
+  @override
+  Stream<DuplicateScanProgressEvent> scanDuplicatesDirectory({
+    required String jobId,
+    required String rootDir,
+  }) async* {
+    _cancelledSearchJobs.remove(jobId);
+    final files = _pickedWebFolders[rootDir] ?? const <web.File>[];
+    final bySize = <int, List<web.File>>{};
+    var scanned = 0;
+
+    for (final f in files) {
+      if (_cancelledSearchJobs.contains(jobId)) {
+        _cancelledSearchJobs.remove(jobId);
+        yield DuplicateScanProgressEvent(
+          scannedFiles: scanned,
+          candidateFiles: 0,
+          hashedFiles: 0,
+          groups: const [],
+          totalDuplicateFiles: 0,
+          totalWastedBytes: 0,
+          done: true,
+          error: 'CANCELLED',
+        );
+        return;
+      }
+      scanned++;
+      if (f.size > 0) {
+        bySize.putIfAbsent(f.size, () => []).add(f);
+      }
+    }
+
+    final candidates = bySize.values.where((l) => l.length >= 2).toList();
+    final totalCand = candidates.fold<int>(0, (s, l) => s + l.length);
+    var hashed = 0;
+    final groups = <DuplicateGroup>[];
+
+    for (final bucket in candidates) {
+      final byHash = <String, List<web.File>>{};
+      for (final f in bucket) {
+        if (_cancelledSearchJobs.contains(jobId)) {
+          _cancelledSearchJobs.remove(jobId);
+          yield DuplicateScanProgressEvent(
+            scannedFiles: scanned,
+            candidateFiles: totalCand,
+            hashedFiles: hashed,
+            groups: List.unmodifiable(groups),
+            totalDuplicateFiles: groups.fold(0, (s, g) => s + g.files.length - 1),
+            totalWastedBytes: groups.fold(0, (s, g) => s + g.wastedBytes),
+            done: true,
+            error: 'CANCELLED',
+          );
+          return;
+        }
+        final ab = await f.arrayBuffer().toDart;
+        final digest = (await web.window.crypto.subtle
+            .digest('SHA-256'.toJS, ab)
+            .toDart) as JSArrayBuffer;
+        final digestBytes = digest.toDart.asUint8List();
+        final hex = digestBytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+        byHash.putIfAbsent(hex, () => []).add(f);
+        hashed++;
+      }
+
+      for (final entry in byHash.entries) {
+        if (entry.value.length < 2) continue;
+        final list = entry.value;
+        final size = list.first.size;
+        groups.add(
+          DuplicateGroup(
+            category: _classifyWebDupCategory(list.first.name),
+            sizeBytes: size,
+            wastedBytes: (list.length - 1) * size,
+            sha256Prefix: entry.key.substring(0, math.min(12, entry.key.length)),
+            files: [
+              for (final wf in list)
+                DuplicateFileEntry(
+                  name: wf.name,
+                  fullPath: wf.webkitRelativePath.isNotEmpty
+                      ? './${wf.webkitRelativePath}'
+                      : './${wf.name}',
+                  parentDir: wf.webkitRelativePath.contains('/')
+                      ? wf.webkitRelativePath
+                          .split('/')
+                          .sublist(0, wf.webkitRelativePath.split('/').length - 1)
+                          .join('/')
+                      : '/',
+                  relativePath: wf.webkitRelativePath.isNotEmpty
+                      ? './${wf.webkitRelativePath}'
+                      : './${wf.name}',
+                ),
+            ],
+          ),
+        );
+      }
+    }
+
+    groups.sort((a, b) => b.wastedBytes.compareTo(a.wastedBytes));
+    yield DuplicateScanProgressEvent(
+      scannedFiles: scanned,
+      candidateFiles: totalCand,
+      hashedFiles: hashed,
+      groups: List.unmodifiable(groups),
+      totalDuplicateFiles: groups.fold(0, (s, g) => s + g.files.length - 1),
+      totalWastedBytes: groups.fold(0, (s, g) => s + g.wastedBytes),
+      done: true,
+    );
+  }
+
+  @override
+  Future<void> deleteDuplicateFile(String fullPath) async {
+    throw UnsupportedError('Browser sandbox does not allow direct deletion');
+  }
+}
+
+DuplicateCategory _classifyWebDupCategory(String name) {
+  final idx = name.lastIndexOf('.');
+  final ext = idx > 0 ? name.substring(idx + 1).toLowerCase() : '';
+  const vids = {'mp4', 'mkv', 'mov', 'webm', 'avi', 'm4v', 'flv', 'wmv', 'ts'};
+  const imgs = {'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'heic', 'avif', 'svg', 'tiff'};
+  if (vids.contains(ext)) return DuplicateCategory.video;
+  if (imgs.contains(ext)) return DuplicateCategory.image;
+  return DuplicateCategory.file;
+}
+
+class _WebDualSession {
+  _WebDualSession({required this.deck1, required this.deck2});
+  final _WebVideoDeck deck1;
+  final _WebVideoDeck deck2;
+  void dispose() {
+    deck1.dispose();
+    deck2.dispose();
+  }
+}
+
+class _WebVideoDeck {
+  _WebVideoDeck._(this._video, this._url, this._outW, this._outH, this.durationMs, this.srcWidth, this.srcHeight) {
+    _canvas = web.document.createElement('canvas') as web.HTMLCanvasElement;
+    _canvas.width = _outW;
+    _canvas.height = _outH;
+    _ctx = _canvas.getContext('2d') as web.CanvasRenderingContext2D;
+  }
+
+  final web.HTMLVideoElement _video;
+  final String _url;
+  final int _outW;
+  final int _outH;
+  final int durationMs;
+  final int srcWidth;
+  final int srcHeight;
+  late final web.HTMLCanvasElement _canvas;
+  late final web.CanvasRenderingContext2D _ctx;
+
+  static Future<_WebVideoDeck> open(Uint8List bytes, int maxWidth) async {
+    final blob = web.Blob([bytes.toJS].toJS);
+    final url = web.URL.createObjectURL(blob);
+    final video = web.document.createElement('video') as web.HTMLVideoElement;
+    video.preload = 'auto';
+    video.muted = true;
+    video.playsInline = true;
+    video.src = url;
+
+    final completer = Completer<void>();
+    video.onloadedmetadata = ((web.Event _) {
+      if (!completer.isCompleted) completer.complete();
+    }).toJS;
+    video.onerror = ((web.Event _) {
+      if (!completer.isCompleted) {
+        completer.completeError(StateError('Failed to load browser video'));
+      }
+    }).toJS;
+    await completer.future;
+
+    final sw = video.videoWidth > 0 ? video.videoWidth : 640;
+    final sh = video.videoHeight > 0 ? video.videoHeight : 360;
+    var ow = sw;
+    var oh = sh;
+    if (ow > maxWidth) {
+      oh = (sh * (maxWidth / sw)).round();
+      ow = maxWidth;
+    }
+    final durMs = (video.duration.isFinite ? (video.duration * 1000).round() : 0);
+    return _WebVideoDeck._(video, url, ow, oh, durMs, sw, sh);
+  }
+
+  Future<DualFrameSample> captureAtMs(int targetMs) async {
+    final clampedMs = targetMs.clamp(0, durationMs > 0 ? durationMs : 0);
+    final targetSec = clampedMs / 1000.0;
+    if ((_video.currentTime - targetSec).abs() > 0.01) {
+      final completer = Completer<void>();
+      _video.onseeked = ((web.Event _) {
+        if (!completer.isCompleted) completer.complete();
+      }).toJS;
+      _video.currentTime = targetSec;
+      await completer.future.timeout(
+        const Duration(seconds: 2),
+        onTimeout: () {},
+      );
+    }
+    _ctx.drawImage(_video, 0, 0, _outW, _outH);
+    final imgData = _ctx.getImageData(0, 0, _outW, _outH);
+    final rgba = Uint8List.fromList(imgData.data.toDart);
+    return DualFrameSample(
+      rgbaBytes: rgba,
+      width: _outW,
+      height: _outH,
+      ptsMs: clampedMs,
+      eof: durationMs > 0 && clampedMs >= durationMs,
+    );
+  }
+
+  void dispose() {
+    _video.src = '';
+    web.URL.revokeObjectURL(_url);
   }
 }
 

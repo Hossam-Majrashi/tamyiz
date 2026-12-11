@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 2043433763;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1028319072;
 
 // Section: executor
 
@@ -246,6 +246,187 @@ fn wire__crate__api__deep_search__deep_search_directory_impl(
                             api_sink,
                         );
                     })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__duplicates__delete_file_at_path_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "delete_file_at_path",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::duplicates::delete_file_at_path(api_path)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__dual_player__dual_player_close_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "dual_player_close",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::dual_player::dual_player_close(api_session_id);
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__dual_player__dual_player_open_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "dual_player_open",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <String>::sse_decode(&mut deserializer);
+            let api_path1 = <String>::sse_decode(&mut deserializer);
+            let api_path2 = <String>::sse_decode(&mut deserializer);
+            let api_max_width = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::dual_player::dual_player_open(
+                        api_session_id,
+                        api_path1,
+                        api_path2,
+                        api_max_width,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__dual_player__dual_player_seek_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "dual_player_seek",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <String>::sse_decode(&mut deserializer);
+            let api_target_ms = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::dual_player::dual_player_seek(api_session_id, api_target_ms)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__dual_player__dual_player_step_next_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "dual_player_step_next",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <String>::sse_decode(&mut deserializer);
+            let api_target_ms = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::dual_player::dual_player_step_next(
+                        api_session_id,
+                        api_target_ms,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -525,6 +706,50 @@ fn wire__crate__api__cover_editor__save_cover_and_metadata_impl(
         },
     )
 }
+fn wire__crate__api__duplicates__scan_duplicates_directory_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "scan_duplicates_directory",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            let api_root_dir = <String>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::api::duplicates::DuplicateScanProgress,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::duplicates::scan_duplicates_directory(
+                            api_job_id,
+                            api_root_dir,
+                            api_sink,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 
 // Section: dart2rust
 
@@ -565,6 +790,19 @@ impl SseDecode
 impl SseDecode
     for StreamSink<
         crate::api::deep_search::DeepSearchProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::api::duplicates::DuplicateScanProgress,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -784,6 +1022,130 @@ impl SseDecode for crate::api::deep_search::DeepSearchProgress {
     }
 }
 
+impl SseDecode for crate::api::dual_player::DualPlayerFrameData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_rgbaBytes = <Vec<u8>>::sse_decode(deserializer);
+        let mut var_width = <i32>::sse_decode(deserializer);
+        let mut var_height = <i32>::sse_decode(deserializer);
+        let mut var_ptsMs = <i64>::sse_decode(deserializer);
+        let mut var_eof = <bool>::sse_decode(deserializer);
+        return crate::api::dual_player::DualPlayerFrameData {
+            rgba_bytes: var_rgbaBytes,
+            width: var_width,
+            height: var_height,
+            pts_ms: var_ptsMs,
+            eof: var_eof,
+        };
+    }
+}
+
+impl SseDecode for crate::api::dual_player::DualPlayerFramePair {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_frame1 =
+            <crate::api::dual_player::DualPlayerFrameData>::sse_decode(deserializer);
+        let mut var_frame2 =
+            <crate::api::dual_player::DualPlayerFrameData>::sse_decode(deserializer);
+        return crate::api::dual_player::DualPlayerFramePair {
+            frame1: var_frame1,
+            frame2: var_frame2,
+        };
+    }
+}
+
+impl SseDecode for crate::api::dual_player::DualPlayerInfo {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_duration1Ms = <i64>::sse_decode(deserializer);
+        let mut var_duration2Ms = <i64>::sse_decode(deserializer);
+        let mut var_maxDurationMs = <i64>::sse_decode(deserializer);
+        let mut var_srcWidth1 = <i32>::sse_decode(deserializer);
+        let mut var_srcHeight1 = <i32>::sse_decode(deserializer);
+        let mut var_fps1 = <f64>::sse_decode(deserializer);
+        let mut var_srcWidth2 = <i32>::sse_decode(deserializer);
+        let mut var_srcHeight2 = <i32>::sse_decode(deserializer);
+        let mut var_fps2 = <f64>::sse_decode(deserializer);
+        let mut var_initialFrame1 =
+            <crate::api::dual_player::DualPlayerFrameData>::sse_decode(deserializer);
+        let mut var_initialFrame2 =
+            <crate::api::dual_player::DualPlayerFrameData>::sse_decode(deserializer);
+        return crate::api::dual_player::DualPlayerInfo {
+            duration1_ms: var_duration1Ms,
+            duration2_ms: var_duration2Ms,
+            max_duration_ms: var_maxDurationMs,
+            src_width1: var_srcWidth1,
+            src_height1: var_srcHeight1,
+            fps1: var_fps1,
+            src_width2: var_srcWidth2,
+            src_height2: var_srcHeight2,
+            fps2: var_fps2,
+            initial_frame1: var_initialFrame1,
+            initial_frame2: var_initialFrame2,
+        };
+    }
+}
+
+impl SseDecode for crate::api::duplicates::DuplicateGroupData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_category = <i32>::sse_decode(deserializer);
+        let mut var_sizeBytes = <i64>::sse_decode(deserializer);
+        let mut var_wastedBytes = <i64>::sse_decode(deserializer);
+        let mut var_sha256Prefix = <String>::sse_decode(deserializer);
+        let mut var_files =
+            <Vec<crate::api::duplicates::DuplicateItemData>>::sse_decode(deserializer);
+        return crate::api::duplicates::DuplicateGroupData {
+            category: var_category,
+            size_bytes: var_sizeBytes,
+            wasted_bytes: var_wastedBytes,
+            sha256_prefix: var_sha256Prefix,
+            files: var_files,
+        };
+    }
+}
+
+impl SseDecode for crate::api::duplicates::DuplicateItemData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_fullPath = <String>::sse_decode(deserializer);
+        let mut var_parentDir = <String>::sse_decode(deserializer);
+        let mut var_relativePath = <String>::sse_decode(deserializer);
+        return crate::api::duplicates::DuplicateItemData {
+            name: var_name,
+            full_path: var_fullPath,
+            parent_dir: var_parentDir,
+            relative_path: var_relativePath,
+        };
+    }
+}
+
+impl SseDecode for crate::api::duplicates::DuplicateScanProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scannedFiles = <i32>::sse_decode(deserializer);
+        let mut var_candidateFiles = <i32>::sse_decode(deserializer);
+        let mut var_hashedFiles = <i32>::sse_decode(deserializer);
+        let mut var_duplicateGroups =
+            <Vec<crate::api::duplicates::DuplicateGroupData>>::sse_decode(deserializer);
+        let mut var_totalDuplicateFiles = <i32>::sse_decode(deserializer);
+        let mut var_totalWastedBytes = <i64>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        return crate::api::duplicates::DuplicateScanProgress {
+            scanned_files: var_scannedFiles,
+            candidate_files: var_candidateFiles,
+            hashed_files: var_hashedFiles,
+            duplicate_groups: var_duplicateGroups,
+            total_duplicate_files: var_totalDuplicateFiles,
+            total_wasted_bytes: var_totalWastedBytes,
+            done: var_done,
+            error: var_error,
+        };
+    }
+}
+
 impl SseDecode for f64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -915,6 +1277,34 @@ impl SseDecode for Vec<crate::api::deep_search::DeepSearchHitData> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::deep_search::DeepSearchHitData>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::duplicates::DuplicateGroupData> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::duplicates::DuplicateGroupData>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::duplicates::DuplicateItemData> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::duplicates::DuplicateItemData>::sse_decode(
                 deserializer,
             ));
         }
@@ -1102,35 +1492,62 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        6 => wire__crate__api__laqtat__export_laqtat_sheet_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__duplicates__delete_file_at_path_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         7 => {
+            wire__crate__api__dual_player__dual_player_close_impl(port, ptr, rust_vec_len, data_len)
+        }
+        8 => {
+            wire__crate__api__dual_player__dual_player_open_impl(port, ptr, rust_vec_len, data_len)
+        }
+        9 => {
+            wire__crate__api__dual_player__dual_player_seek_impl(port, ptr, rust_vec_len, data_len)
+        }
+        10 => wire__crate__api__dual_player__dual_player_step_next_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        11 => wire__crate__api__laqtat__export_laqtat_sheet_impl(port, ptr, rust_vec_len, data_len),
+        12 => {
             wire__crate__api__laqtat__extract_laqtat_frames_impl(port, ptr, rust_vec_len, data_len)
         }
-        8 => wire__crate__api__cover_editor__inspect_cover_image_impl(
+        13 => wire__crate__api__cover_editor__inspect_cover_image_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__deep_search__normalize_search_text_impl(
+        14 => wire__crate__api__deep_search__normalize_search_text_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__cover_editor__probe_media_cover_impl(
+        15 => wire__crate__api__cover_editor__probe_media_cover_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__compare__probe_video_for_compare_impl(
+        16 => wire__crate__api__compare__probe_video_for_compare_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__cover_editor__save_cover_and_metadata_impl(
+        17 => wire__crate__api__cover_editor__save_cover_and_metadata_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        18 => wire__crate__api__duplicates__scan_duplicates_directory_impl(
             port,
             ptr,
             rust_vec_len,
@@ -1365,6 +1782,155 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::deep_search::DeepSearchProgre
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::dual_player::DualPlayerFrameData {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.rgba_bytes.into_into_dart().into_dart(),
+            self.width.into_into_dart().into_dart(),
+            self.height.into_into_dart().into_dart(),
+            self.pts_ms.into_into_dart().into_dart(),
+            self.eof.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::dual_player::DualPlayerFrameData
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::dual_player::DualPlayerFrameData>
+    for crate::api::dual_player::DualPlayerFrameData
+{
+    fn into_into_dart(self) -> crate::api::dual_player::DualPlayerFrameData {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::dual_player::DualPlayerFramePair {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.frame1.into_into_dart().into_dart(),
+            self.frame2.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::dual_player::DualPlayerFramePair
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::dual_player::DualPlayerFramePair>
+    for crate::api::dual_player::DualPlayerFramePair
+{
+    fn into_into_dart(self) -> crate::api::dual_player::DualPlayerFramePair {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::dual_player::DualPlayerInfo {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.duration1_ms.into_into_dart().into_dart(),
+            self.duration2_ms.into_into_dart().into_dart(),
+            self.max_duration_ms.into_into_dart().into_dart(),
+            self.src_width1.into_into_dart().into_dart(),
+            self.src_height1.into_into_dart().into_dart(),
+            self.fps1.into_into_dart().into_dart(),
+            self.src_width2.into_into_dart().into_dart(),
+            self.src_height2.into_into_dart().into_dart(),
+            self.fps2.into_into_dart().into_dart(),
+            self.initial_frame1.into_into_dart().into_dart(),
+            self.initial_frame2.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::dual_player::DualPlayerInfo
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::dual_player::DualPlayerInfo>
+    for crate::api::dual_player::DualPlayerInfo
+{
+    fn into_into_dart(self) -> crate::api::dual_player::DualPlayerInfo {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::duplicates::DuplicateGroupData {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.category.into_into_dart().into_dart(),
+            self.size_bytes.into_into_dart().into_dart(),
+            self.wasted_bytes.into_into_dart().into_dart(),
+            self.sha256_prefix.into_into_dart().into_dart(),
+            self.files.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::duplicates::DuplicateGroupData
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::duplicates::DuplicateGroupData>
+    for crate::api::duplicates::DuplicateGroupData
+{
+    fn into_into_dart(self) -> crate::api::duplicates::DuplicateGroupData {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::duplicates::DuplicateItemData {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.full_path.into_into_dart().into_dart(),
+            self.parent_dir.into_into_dart().into_dart(),
+            self.relative_path.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::duplicates::DuplicateItemData
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::duplicates::DuplicateItemData>
+    for crate::api::duplicates::DuplicateItemData
+{
+    fn into_into_dart(self) -> crate::api::duplicates::DuplicateItemData {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::duplicates::DuplicateScanProgress {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.scanned_files.into_into_dart().into_dart(),
+            self.candidate_files.into_into_dart().into_dart(),
+            self.hashed_files.into_into_dart().into_dart(),
+            self.duplicate_groups.into_into_dart().into_dart(),
+            self.total_duplicate_files.into_into_dart().into_dart(),
+            self.total_wasted_bytes.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::duplicates::DuplicateScanProgress
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::duplicates::DuplicateScanProgress>
+    for crate::api::duplicates::DuplicateScanProgress
+{
+    fn into_into_dart(self) -> crate::api::duplicates::DuplicateScanProgress {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::cover_editor::ImagePayload {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1555,6 +2121,18 @@ impl SseEncode
 
 impl SseEncode
     for StreamSink<
+        crate::api::duplicates::DuplicateScanProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
         crate::api::laqtat::LaqtatExtractProgress,
         flutter_rust_bridge::for_generated::SseCodec,
     >
@@ -1693,6 +2271,80 @@ impl SseEncode for crate::api::deep_search::DeepSearchProgress {
     }
 }
 
+impl SseEncode for crate::api::dual_player::DualPlayerFrameData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<u8>>::sse_encode(self.rgba_bytes, serializer);
+        <i32>::sse_encode(self.width, serializer);
+        <i32>::sse_encode(self.height, serializer);
+        <i64>::sse_encode(self.pts_ms, serializer);
+        <bool>::sse_encode(self.eof, serializer);
+    }
+}
+
+impl SseEncode for crate::api::dual_player::DualPlayerFramePair {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::dual_player::DualPlayerFrameData>::sse_encode(self.frame1, serializer);
+        <crate::api::dual_player::DualPlayerFrameData>::sse_encode(self.frame2, serializer);
+    }
+}
+
+impl SseEncode for crate::api::dual_player::DualPlayerInfo {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.duration1_ms, serializer);
+        <i64>::sse_encode(self.duration2_ms, serializer);
+        <i64>::sse_encode(self.max_duration_ms, serializer);
+        <i32>::sse_encode(self.src_width1, serializer);
+        <i32>::sse_encode(self.src_height1, serializer);
+        <f64>::sse_encode(self.fps1, serializer);
+        <i32>::sse_encode(self.src_width2, serializer);
+        <i32>::sse_encode(self.src_height2, serializer);
+        <f64>::sse_encode(self.fps2, serializer);
+        <crate::api::dual_player::DualPlayerFrameData>::sse_encode(self.initial_frame1, serializer);
+        <crate::api::dual_player::DualPlayerFrameData>::sse_encode(self.initial_frame2, serializer);
+    }
+}
+
+impl SseEncode for crate::api::duplicates::DuplicateGroupData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.category, serializer);
+        <i64>::sse_encode(self.size_bytes, serializer);
+        <i64>::sse_encode(self.wasted_bytes, serializer);
+        <String>::sse_encode(self.sha256_prefix, serializer);
+        <Vec<crate::api::duplicates::DuplicateItemData>>::sse_encode(self.files, serializer);
+    }
+}
+
+impl SseEncode for crate::api::duplicates::DuplicateItemData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.full_path, serializer);
+        <String>::sse_encode(self.parent_dir, serializer);
+        <String>::sse_encode(self.relative_path, serializer);
+    }
+}
+
+impl SseEncode for crate::api::duplicates::DuplicateScanProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.scanned_files, serializer);
+        <i32>::sse_encode(self.candidate_files, serializer);
+        <i32>::sse_encode(self.hashed_files, serializer);
+        <Vec<crate::api::duplicates::DuplicateGroupData>>::sse_encode(
+            self.duplicate_groups,
+            serializer,
+        );
+        <i32>::sse_encode(self.total_duplicate_files, serializer);
+        <i64>::sse_encode(self.total_wasted_bytes, serializer);
+        <bool>::sse_encode(self.done, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+    }
+}
+
 impl SseEncode for f64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1788,6 +2440,26 @@ impl SseEncode for Vec<crate::api::deep_search::DeepSearchHitData> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::deep_search::DeepSearchHitData>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::duplicates::DuplicateGroupData> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::duplicates::DuplicateGroupData>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::duplicates::DuplicateItemData> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::duplicates::DuplicateItemData>::sse_encode(item, serializer);
         }
     }
 }
