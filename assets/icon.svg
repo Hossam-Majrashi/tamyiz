@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <rect width="256" height="256" rx="56" fill="#212327"/>
+  <rect x="12" y="12" width="232" height="232" rx="46" fill="#232627" stroke="#3A3D42" stroke-width="4"/>
+  <!-- Left Split Panel (Compare Blue + Orange) -->
+  <rect x="44" y="48" width="76" height="76" rx="18" fill="#6FA8FF"/>
+  <rect x="78" y="64" width="28" height="44" rx="7" fill="#16171A" opacity="0.22"/>
+  <rect x="58" y="64" width="28" height="44" rx="7" stroke="#16171A" stroke-width="5"/>
+  <!-- Top Right Grid (Laqtat Purple) -->
+  <rect x="136" y="48" width="76" height="76" rx="18" fill="#8B8BF7"/>
+  <rect x="152" y="64" width="18" height="18" rx="4" fill="#16171A"/>
+  <rect x="178" y="64" width="18" height="18" rx="4" fill="#16171A"/>
+  <rect x="152" y="90" width="18" height="18" rx="4" fill="#16171A"/>
+  <rect x="178" y="90" width="18" height="18" rx="4" fill="#16171A"/>
+  <!-- Bottom Wide Bar (Cover Editor Green + Accent Orange dot) -->
+  <rect x="44" y="140" width="168" height="68" rx="18" fill="#22C48A"/>
+  <circle cx="84" cy="174" r="16" stroke="#16171A" stroke-width="5"/>
+  <circle cx="84" cy="174" r="5" fill="#16171A"/>
+  <rect x="116" y="160" width="72" height="10" rx="5" fill="#16171A"/>
+  <rect x="116" y="178" width="48" height="10" rx="5" fill="#16171A" opacity="0.72"/>
+  <circle cx="192" cy="183" r="6" fill="#FFA24C"/>
+</svg>

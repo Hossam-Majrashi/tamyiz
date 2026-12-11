@@ -1,0 +1,39 @@
+Build a Flutter app for Android, iOS, Windows, Linux, macOS and Web.
+Arabic (RTL) & English (LTR) UI, switchable in Settings, dark theme only.
+
+## Concept
+One app that replaces several small tools. Home screen shows tool cards.
+Desktop/Web: right-side sidebar (Home, the 3 tools, Settings at the bottom); each tool opens inside the same window.
+Mobile: bottom navigation bar with the same items.
+
+## Tools
+1. Video Quality Compare: pick two videos, sample frames at the same moments, measure sharpness, blockiness, real vs upscaled resolution, bitrate/codec/FPS, then show a verdict ("Video 2 is better") with 3 numeric reasons and a metrics table. Visual compare screen: side-by-side, wipe slider, A/B toggle, diff heatmap, synced zoom/pan (FilterQuality.none above 2x), frame strip. Follow the attached system design document exactly.
+2. Laqtat: pick a video, extract 4/8/16 evenly spaced frames, show them in a grid with timestamps, grid quality (standard/high), regenerate (R), export as ONE image (PNG/JPG).
+3. Cover Editor (audio AND video files: MP3, M4A, FLAC, MP4, MKV):
+   - show current cover with size info, contain/fill toggle, pick new image, download cover, delete cover
+   - edit metadata: title, artist, album; save to the file without re-encoding
+   - video files only: "capture frame as cover" with a time slider + "use this frame" button
+4. Settings:
+   - language toggle (العربية / English) switching UI text and RTL/LTR directionality
+   - app/engine/privacy/platform cards
+   - at the end of Settings: Developer card with Name: `حسام حسن مجرشي` (kept identical in all languages), Email: `Hossam.Majrashi@gmail.com`, Website: `https://hossam-majrashi.github.io/Works/`
+
+## Tech
+- Shared native engine in Rust via flutter_rust_bridge + FFmpeg libs (LGPL build). Web: ffmpeg.wasm in a Web Worker.
+- Riverpod for state.
+- Structure: lib/core, lib/shared, lib/features/<tool>/{models,services,widgets}, lib/platform (implementations only), lib/screens/{mobile,desktop,web}.
+- No storage permissions: system file pickers only. Android native libs aligned to 16KB pages.
+- All heavy work off the UI thread, with progress and cancel.
+
+## Design
+Match the attached screenshots.
+Colors: background #212327, cards #232627, borders #3A3D42, text #E8E8EA, muted text #A3A6AB.
+Tool accents: Compare #6FA8FF, Laqtat #8B8BF7, Cover Editor #22C48A.
+Font: IBM Plex Sans Arabic. Touch targets ≥ 44px.
+
+## Order of work
+1. App shell + home + navigation on all platforms
+2. Cover Editor
+3. Laqtat
+4. Video Quality Compare
+Build and test each step on desktop and Android before moving to the next. Tell me what you finished and what is next after each step.

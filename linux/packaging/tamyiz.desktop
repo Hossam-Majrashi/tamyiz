@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=tamyiz
+Name[ar]=تمييز
+GenericName=Local Media Studio
+GenericName[ar]=استوديو وسائط محلي
+Comment=Video Quality Compare, Laqtat Frame Grid, and Cover Editor
+Comment[ar]=مقارنة جودة الفيديو واستخراج اللقطات ومحرر الأغلفة
+Exec=tamyiz %U
+Icon=tamyiz
+Terminal=false
+Categories=AudioVideo;Video;Audio;
+StartupNotify=true
+StartupWMClass=com.example.tamyiz

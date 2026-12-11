@@ -1,0 +1,190 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 1020,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "جوال — مقارنة جديدة"
+    },
+    {
+      "file": "Result.dc.html",
+      "x": 510,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "النتيجة"
+    },
+    {
+      "file": "Compare.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "المقارنة البصرية"
+    },
+    {
+      "file": "Desktop.dc.html",
+      "x": 0,
+      "y": 1104,
+      "w": 1280,
+      "h": 800,
+      "title": "سطح المكتب — Windows / Linux / macOS",
+      "expand": "fill"
+    },
+    {
+      "file": "Web.dc.html",
+      "x": 1360,
+      "y": 1104,
+      "w": 1280,
+      "h": 860,
+      "title": "الويب",
+      "expand": "fill"
+    },
+    {
+      "file": "HomeDesktop.dc.html",
+      "x": 0,
+      "y": 2304,
+      "w": 1280,
+      "h": 800,
+      "title": "الرئيسية — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "HomeMobile.dc.html",
+      "x": 1360,
+      "y": 2304,
+      "w": 390,
+      "h": 844,
+      "title": "الرئيسية — الجوال"
+    },
+    {
+      "file": "LaqtatDesktop.dc.html",
+      "x": 0,
+      "y": 3528,
+      "w": 1280,
+      "h": 800,
+      "title": "لقطات — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "CoversDesktop.dc.html",
+      "x": 1360,
+      "y": 3528,
+      "w": 1280,
+      "h": 800,
+      "title": "محرر الأغلفة — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "LaqtatMobile.dc.html",
+      "x": 2720,
+      "y": 3528,
+      "w": 390,
+      "h": 844,
+      "title": "لقطات — الجوال"
+    },
+    {
+      "file": "CoversMobile.dc.html",
+      "x": 3190,
+      "y": 3528,
+      "w": 390,
+      "h": 844,
+      "title": "محرر الأغلفة — الجوال"
+    },
+    {
+      "file": "CoversVideoDesktop.dc.html",
+      "x": 1360,
+      "y": 4752,
+      "w": 1280,
+      "h": 800,
+      "title": "محرر الأغلفة (فيديو) — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "CoversVideoMobile.dc.html",
+      "x": 3190,
+      "y": 4752,
+      "w": 390,
+      "h": 844,
+      "title": "محرر الأغلفة (فيديو) — الجوال"
+    },
+    {
+      "file": "SettingsDesktop.dc.html",
+      "x": 0,
+      "y": 5976,
+      "w": 1280,
+      "h": 800,
+      "title": "الإعدادات — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "SettingsMobile.dc.html",
+      "x": 1360,
+      "y": 5976,
+      "w": 390,
+      "h": 844,
+      "title": "الإعدادات — الجوال"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "mob",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 1410,
+      "text": "Android / iOS",
+      "kind": "title1"
+    },
+    {
+      "id": "dsk",
+      "x": 0,
+      "y": 804,
+      "w": 240,
+      "maxW": 2640,
+      "text": "Desktop / Web",
+      "kind": "title1"
+    },
+    {
+      "id": "home",
+      "x": 0,
+      "y": 2044,
+      "w": 240,
+      "maxW": 1750,
+      "text": "الصفحة الرئيسية",
+      "kind": "title1"
+    },
+    {
+      "id": "tools",
+      "x": 0,
+      "y": 3268,
+      "w": 240,
+      "maxW": 3580,
+      "text": "لقطات · محرر الأغلفة",
+      "kind": "title1"
+    },
+    {
+      "id": "vid",
+      "x": 1360,
+      "y": 4492,
+      "w": 240,
+      "maxW": 2220,
+      "text": "محرر الأغلفة — ملفات الفيديو",
+      "kind": "title1"
+    },
+    {
+      "id": "settings",
+      "x": 0,
+      "y": 5716,
+      "w": 240,
+      "maxW": 1750,
+      "text": "الإعدادات",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
