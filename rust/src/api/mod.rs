@@ -1,6 +1,14 @@
+pub mod batch_rename;
 pub mod compare;
 pub mod cover_editor;
 pub mod deep_search;
 pub mod dual_player;
 pub mod duplicates;
+pub mod folder_diff;
+pub mod image_compare;
 pub mod laqtat;
+pub mod lossless_trim;
+pub mod media_health;
+pub mod metadata_cleaner;
+pub mod space_analyzer;
+pub mod visual_similarity;

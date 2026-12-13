@@ -2,10 +2,10 @@
   <img src="assets/icon.svg" alt="tamyiz Icon" width="84" height="84" />
   <h1>تمييز — tamyiz</h1>
   <p dir="rtl">
-    <strong>استوديو وسائط وملفات محلي يجمع مقارنة جودة الفيديو، والتشغيل المتزامن لفيديوهين، واستخراج اللقطات، ومحرر الأغلفة، والبحث الشامل، وكشف الملفات المتكررة بدون رفع أي بيانات.</strong>
+    <strong>استوديو وسائط وملفات محلي متكامل يضم 14 أداة (مقارنة الجودة، تشغيل فيديوهين، مقارنة صورتين، لقطات، قص سريع، محرر الأغلفة، بيانات الخصوصية، سلامة الوسائط، البحث الشامل، تسمية ذكية، كشف التكرار، تشابه بصري، مقارنة مجلدين، محلل المساحة) بدون رفع أي بيانات.</strong>
   </p>
   <p>
-    <strong>Privacy-first local media &amp; file studio uniting Video Quality Compare, Dual Sync Player, Laqtat Frame Grid, Cover Editor, Arabic-normalized Deep Search, and Duplicate Finder.</strong>
+    <strong>Privacy-first local media &amp; file studio uniting 14 tools (Video Quality Compare, Dual Sync Player, Image Compare, Laqtat, Lossless Trim, Cover Editor, Privacy Metadata Cleaner, Media Health, Deep Search, Smart Batch Rename, Duplicates Finder, Visual Similarity, Folder Diff, and Space Lens).</strong>
   </p>
 </div>
 
@@ -27,6 +27,14 @@
 - **محرر الأغلفة (Cover Editor):** استعراض صورة الغلاف وتبديل وضع العرض (احتواء كامل / ملء الإطار)، واختيار غلاف جديد أو تنزيله أو حذفه، وتعديل حقول `Title` و`Artist` و`Album` والحفظ بدون إعادة ترميز لملفات الصوت والفيديو (`MP3`, `M4A`, `FLAC`, `MP4`, `MKV`)، مع التقاط إطار مباشر من الفيديو كغلاف.
 - **البحث الشامل (Deep Search):** اختيار مجلد والبحث داخله في أسماء المجلدات وأسماء الملفات ومحتوى الملفات بمختلف صيغها، مع مطابقة ذكية للعربية (توحيد `أ/إ/آ` مع `ا` و`ة` مع `ه` وتجاهل التشكيل)، وإمكانية فتح موقع المجلد بالنقر المزدوج.
 - **كشف التكرار (Duplicates Finder):** فحص مجلد لكشف الفيديوهات والصور والملفات المتكررة عبر مقارنة الحجم وبصمة `SHA-256` مع حساب المساحة المهدورة وإمكانية فتح الموقع بالنقر المزدوج أو حذف النسخ الزائدة بتأكيد.
+- **مقارنة صورتين (Image Compare):** مقارنة بصرية بين صورتين بأوضاع السحب وجنباً لجنب و`A/B` وخريطة الفروقات مع قياس `PSNR` و`SSIM` والتكبير الحقيقي بالبكسل.
+- **قص سريع (Lossless Trim):** معاينة إطارَي البداية والنهاية وقص الفيديو فوراً بنسخ الحزم (`Stream Copy`) بدون إعادة ترميز أو فقد جودة.
+- **بيانات الخصوصية (Metadata Cleaner):** فحص وسوم `EXIF` و`GPS` والكاميرا والوسائط ومسحها بنقرة واحدة بدون المساس بالجودة.
+- **سلامة الوسائط (Media Health):** فحص مجلدات الفيديو والصور لاكتشاف الملفات المعطوبة أو المقطوعة أو التي يخالف امتدادها نوعها الفعلي.
+- **تسمية ذكية (Batch Smart Rename):** إعادة تسمية الملفات بالجملة بقوالب ديناميكية (`{name}`, `{n}`, `{res}`) وتوحيد عربي ومعاينة فورية مع تراجع بنقرة واحدة.
+- **تشابه بصري (Visual Similarity):** بصمة `dHash` لاكتشاف الصور والفيديوهات المتشابهة رغم اختلاف الدقة أو الصيغة مع فتح مباشر في مقارنة الجودة وتشغيل فيديوهين.
+- **مقارنة مجلدين (Folder Diff):** مقارنة مجلدين بالمسار والحجم وبصمة `SHA-256` لعرض الناقص والمعدل والمتطابق حتى عند إعادة التسمية.
+- **محلل المساحة (Space Lens):** تفصيل استهلاك المساحة حسب المجلدات والأنواع مع قائمة أكبر الملفات لسهولة التنظيف.
 - **واجهة ثنائية اللغة (عربي / إنجليزي):** تبديل مباشر من الإعدادات بين العربية (`RTL`) والإنجليزية (`LTR`) مع وضع داكن موحد.
 - **خصوصية كاملة 100%:** جميع العمليات محلية عبر منتقي ملفات النظام دون أي رفع أو أذونات تخزين.
 
@@ -78,6 +86,14 @@ flutter build apk --debug
 - **Cover Editor:** Inspects, replaces, downloads, or removes cover art (with Contain/Fill preview), edits `Title`, `Artist`, and `Album` metadata, and writes changes without re-encoding for `MP3`, `M4A`, `FLAC`, `MP4`, and `MKV` files—including a frame-capture slider for video files.
 - **Deep Search:** Pick a folder and search recursively across folder names, filenames, and file contents with smart Arabic normalization (`أ/إ/آ → ا`, `ة → ه`, diacritic stripping), category filters, and double-click to open the containing folder.
 - **Duplicates Finder:** Scans folders for exact duplicate videos, images, and files using file size + SHA-256 hashing, shows wasted space, supports category filtering, double-click to open location, and safe duplicate removal.
+- **Image Compare:** Pixel-accurate inspection with Wipe Slider, Side-by-Side, A/B Toggle, Diff Heatmap, PSNR/SSIM metrics, and crisp zoom (`FilterQuality.none` above 2x).
+- **Lossless Trim:** Start/end frame preview sliders and instant packet stream-copy video trimming without re-encoding.
+- **Privacy Metadata Cleaner:** Inspects EXIF/GPS/camera/stream metadata tags and strips private tags without touching media quality.
+- **Media Health Checker:** Audits folders to catch unreadable, truncated, or extension-mismatched video, audio, and image files.
+- **Smart Batch Rename:** Bulk renames files with templates (`{name}`, `{n}`, `{res}`), Arabic normalization, live collision-checked previews, and one-click Undo.
+- **Visual Similarity (dHash):** Finds similar videos/images across resolutions and formats, with direct handoff into Quality Compare and Dual Sync Player.
+- **Folder Diff:** Compares two folders by path, size, and SHA-256 hash—detecting missing, modified, and moved/renamed-identical files.
+- **Space Analyzer:** Breaks down subfolder sizes, media type distribution bars, and largest files with quick open/delete controls.
 - **Bilingual UI (AR / EN):** Instant toggle in Settings between Arabic (`RTL`) and English (`LTR`) in a focused dark workspace.
 - **100% Local & Private:** Uses system file pickers with zero storage permissions and zero external uploads.
 

@@ -11,6 +11,7 @@ import 'package:tamyiz/features/compare/models/compare_models.dart';
 import 'package:tamyiz/features/cover_editor/models/cover_editor_models.dart';
 import 'package:tamyiz/features/cover_editor/services/cover_editor_controller.dart';
 import 'package:tamyiz/features/deep_search/models/deep_search_models.dart';
+import 'package:tamyiz/features/deep_search/widgets/deep_search_screen.dart';
 import 'package:tamyiz/features/dual_player/models/dual_player_models.dart';
 import 'package:tamyiz/features/duplicates/models/duplicates_models.dart';
 import 'package:tamyiz/features/laqtat/models/laqtat_models.dart';
@@ -244,6 +245,10 @@ class _FakeDeepSearchEngine implements MediaEngine {
       ),
     );
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
@@ -342,10 +347,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('البحث'));
+      final searchTab = find.text('البحث');
+      await tester.ensureVisible(searchTab);
+      await tester.pumpAndSettle();
+      await tester.tap(searchTab);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('اختيار مجلد'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DeepSearchScreen),
+          matching: find.text('اختيار مجلد'),
+        ).first,
+      );
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'اداره');

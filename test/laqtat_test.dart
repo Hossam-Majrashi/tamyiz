@@ -215,6 +215,10 @@ class _FakeLaqtatEngine implements MediaEngine {
   Future<void> cancelJob(String jobId) async {
     cancelCalled = true;
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
@@ -320,7 +324,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(AppRoute.laqtat.bottomNavLabel).last);
+    final laqtatTab = find.text(AppRoute.laqtat.bottomNavLabel).last;
+    await tester.ensureVisible(laqtatTab);
+    await tester.pumpAndSettle();
+    await tester.tap(laqtatTab);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('فتح فيديو').last);

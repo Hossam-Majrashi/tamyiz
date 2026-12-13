@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../platform/media_engine.dart';
+import '../../cover_editor/models/cover_editor_models.dart';
 import '../../cover_editor/services/cover_editor_controller.dart';
 import '../models/dual_player_models.dart';
 
@@ -50,6 +51,16 @@ class DualPlayerNotifier extends Notifier<DualPlayerState> {
     } catch (e) {
       state = state.copyWith(errorMessage: AppStrings.dualPlayerOpenError(e));
     }
+  }
+
+  Future<void> loadPair(
+    PickedMediaFile video1,
+    PickedMediaFile video2, {
+    int maxWidth = 960,
+  }) async {
+    pause();
+    state = state.copyWith(video1: video1, video2: video2, clearError: true);
+    await _openSession(maxWidth: maxWidth);
   }
 
   Future<void> _openSession({int maxWidth = 960}) async {

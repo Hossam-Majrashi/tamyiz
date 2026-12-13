@@ -272,7 +272,7 @@ fn run_duplicate_scan(
     Ok(())
 }
 
-fn classify_category(path: &Path) -> i32 {
+pub(crate) fn classify_category(path: &Path) -> i32 {
     let ext = path
         .extension()
         .and_then(|s| s.to_str())
@@ -286,7 +286,7 @@ fn classify_category(path: &Path) -> i32 {
     }
 }
 
-fn partial_sha256(path: &Path, size: u64) -> Result<[u8; 32], ()> {
+pub(crate) fn partial_sha256(path: &Path, size: u64) -> Result<[u8; 32], ()> {
     let mut file = File::open(path).map_err(|_| ())?;
     let mut hasher = Sha256::new();
     hasher.update(&size.to_le_bytes());
@@ -304,7 +304,7 @@ fn partial_sha256(path: &Path, size: u64) -> Result<[u8; 32], ()> {
     Ok(hasher.finalize())
 }
 
-fn full_sha256(
+pub(crate) fn full_sha256(
     path: &Path,
     cancel_token: &std::sync::atomic::AtomicI32,
 ) -> Result<Result<[u8; 32], ()>, String> {

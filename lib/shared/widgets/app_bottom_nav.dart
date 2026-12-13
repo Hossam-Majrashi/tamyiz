@@ -4,7 +4,7 @@ import '../../core/navigation/app_route.dart';
 import '../../core/theme/app_colors.dart';
 import 'app_icons.dart';
 
-/// Bottom navigation bar for Mobile and compact Web viewports.
+/// Scrollable bottom navigation bar for Mobile and compact Web viewports.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -24,17 +24,16 @@ class AppBottomNav extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 4),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
           child: Row(
             children: [
               for (final route in AppRoute.values)
-                Expanded(
-                  child: _BottomNavItem(
-                    route: route,
-                    selected: activeRoute == route,
-                    onTap: () => onSelectRoute(route),
-                  ),
+                _BottomNavItem(
+                  route: route,
+                  selected: activeRoute == route,
+                  onTap: () => onSelectRoute(route),
                 ),
             ],
           ),
@@ -60,25 +59,23 @@ class _BottomNavItem extends StatelessWidget {
     final color = selected ? AppColors.white : AppColors.mutedText;
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        constraints: const BoxConstraints(minWidth: 64, minHeight: 56),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AppRouteIcon(route: route, color: color, size: 20),
             const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                route.bottomNavLabel,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: color,
-                ),
+            Text(
+              route.bottomNavLabel,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: color,
               ),
             ),
           ],

@@ -17,10 +17,18 @@ abstract final class AppColors {
   static const Color compareAccent = Color(0xFF6FA8FF);
   static const Color compareSecondaryAccent = Color(0xFFFFA24C);
   static const Color dualPlayerAccent = Color(0xFF38BDF8);
+  static const Color imageCompareAccent = Color(0xFF34D399);
   static const Color laqtatAccent = Color(0xFF8B8BF7);
+  static const Color losslessTrimAccent = Color(0xFFA78BFA);
   static const Color coverEditorAccent = Color(0xFF22C48A);
+  static const Color metadataCleanerAccent = Color(0xFF2DD4BF);
+  static const Color mediaHealthAccent = Color(0xFFFB7185);
   static const Color deepSearchAccent = Color(0xFFFFA24C);
+  static const Color batchRenameAccent = Color(0xFFFBBF24);
   static const Color duplicatesAccent = Color(0xFFF472B6);
+  static const Color visualSimilarityAccent = Color(0xFFC084FC);
+  static const Color folderDiffAccent = Color(0xFF60A5FA);
+  static const Color spaceAnalyzerAccent = Color(0xFF4ADE80);
 
   static const Color danger = Color(0xFFFF7A7A);
 }

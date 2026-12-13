@@ -177,6 +177,142 @@
       "w": 390,
       "h": 844,
       "title": "كشف التكرار — الجوال"
+    },
+    {
+      "file": "ImageCompareDesktop.dc.html",
+      "x": 0,
+      "y": 10472,
+      "w": 1280,
+      "h": 800,
+      "title": "مقارنة صورتين — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "ImageCompareMobile.dc.html",
+      "x": 1360,
+      "y": 10472,
+      "w": 390,
+      "h": 844,
+      "title": "مقارنة صورتين — الجوال"
+    },
+    {
+      "file": "LosslessTrimDesktop.dc.html",
+      "x": 0,
+      "y": 11596,
+      "w": 1280,
+      "h": 800,
+      "title": "قص سريع — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "LosslessTrimMobile.dc.html",
+      "x": 1360,
+      "y": 11596,
+      "w": 390,
+      "h": 844,
+      "title": "قص سريع — الجوال"
+    },
+    {
+      "file": "MetadataCleanerDesktop.dc.html",
+      "x": 0,
+      "y": 12720,
+      "w": 1280,
+      "h": 800,
+      "title": "بيانات الخصوصية — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "MetadataCleanerMobile.dc.html",
+      "x": 1360,
+      "y": 12720,
+      "w": 390,
+      "h": 844,
+      "title": "بيانات الخصوصية — الجوال"
+    },
+    {
+      "file": "MediaHealthDesktop.dc.html",
+      "x": 0,
+      "y": 13844,
+      "w": 1280,
+      "h": 800,
+      "title": "سلامة الوسائط — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "MediaHealthMobile.dc.html",
+      "x": 1360,
+      "y": 13844,
+      "w": 390,
+      "h": 844,
+      "title": "سلامة الوسائط — الجوال"
+    },
+    {
+      "file": "BatchRenameDesktop.dc.html",
+      "x": 0,
+      "y": 14968,
+      "w": 1280,
+      "h": 800,
+      "title": "تسمية ذكية — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "BatchRenameMobile.dc.html",
+      "x": 1360,
+      "y": 14968,
+      "w": 390,
+      "h": 844,
+      "title": "تسمية ذكية — الجوال"
+    },
+    {
+      "file": "VisualSimilarityDesktop.dc.html",
+      "x": 0,
+      "y": 16092,
+      "w": 1280,
+      "h": 800,
+      "title": "تشابه بصري — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "VisualSimilarityMobile.dc.html",
+      "x": 1360,
+      "y": 16092,
+      "w": 390,
+      "h": 844,
+      "title": "تشابه بصري — الجوال"
+    },
+    {
+      "file": "FolderDiffDesktop.dc.html",
+      "x": 0,
+      "y": 17216,
+      "w": 1280,
+      "h": 800,
+      "title": "مقارنة مجلدين — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "FolderDiffMobile.dc.html",
+      "x": 1360,
+      "y": 17216,
+      "w": 390,
+      "h": 844,
+      "title": "مقارنة مجلدين — الجوال"
+    },
+    {
+      "file": "SpaceAnalyzerDesktop.dc.html",
+      "x": 0,
+      "y": 18340,
+      "w": 1280,
+      "h": 800,
+      "title": "محلل المساحة — سطح المكتب والويب",
+      "expand": "fill"
+    },
+    {
+      "file": "SpaceAnalyzerMobile.dc.html",
+      "x": 1360,
+      "y": 18340,
+      "w": 390,
+      "h": 844,
+      "title": "محلل المساحة — الجوال"
     }
   ],
   "annotations": [
@@ -259,6 +395,78 @@
       "w": 240,
       "maxW": 1750,
       "text": "كشف التكرار",
+      "kind": "title1"
+    },
+    {
+      "id": "imgcmp",
+      "x": 0,
+      "y": 10212,
+      "w": 240,
+      "maxW": 1750,
+      "text": "مقارنة صورتين",
+      "kind": "title1"
+    },
+    {
+      "id": "trim",
+      "x": 0,
+      "y": 11336,
+      "w": 240,
+      "maxW": 1750,
+      "text": "قص سريع",
+      "kind": "title1"
+    },
+    {
+      "id": "meta",
+      "x": 0,
+      "y": 12460,
+      "w": 240,
+      "maxW": 1750,
+      "text": "بيانات الخصوصية",
+      "kind": "title1"
+    },
+    {
+      "id": "health",
+      "x": 0,
+      "y": 13584,
+      "w": 240,
+      "maxW": 1750,
+      "text": "سلامة الوسائط",
+      "kind": "title1"
+    },
+    {
+      "id": "rename",
+      "x": 0,
+      "y": 14708,
+      "w": 240,
+      "maxW": 1750,
+      "text": "تسمية ذكية",
+      "kind": "title1"
+    },
+    {
+      "id": "vsim",
+      "x": 0,
+      "y": 15832,
+      "w": 240,
+      "maxW": 1750,
+      "text": "تشابه بصري",
+      "kind": "title1"
+    },
+    {
+      "id": "fdiff",
+      "x": 0,
+      "y": 16956,
+      "w": 240,
+      "maxW": 1750,
+      "text": "مقارنة مجلدين",
+      "kind": "title1"
+    },
+    {
+      "id": "space",
+      "x": 0,
+      "y": 18080,
+      "w": 240,
+      "maxW": 1750,
+      "text": "محلل المساحة",
       "kind": "title1"
     }
   ],

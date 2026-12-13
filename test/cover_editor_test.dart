@@ -11,6 +11,7 @@ import 'package:tamyiz/core/navigation/app_route.dart';
 import 'package:tamyiz/features/compare/models/compare_models.dart';
 import 'package:tamyiz/features/cover_editor/models/cover_editor_models.dart';
 import 'package:tamyiz/features/cover_editor/services/cover_editor_controller.dart';
+import 'package:tamyiz/features/cover_editor/widgets/cover_editor_screen.dart';
 import 'package:tamyiz/features/deep_search/models/deep_search_models.dart';
 import 'package:tamyiz/features/dual_player/models/dual_player_models.dart';
 import 'package:tamyiz/features/duplicates/models/duplicates_models.dart';
@@ -203,6 +204,10 @@ class _FakeMediaEngine implements MediaEngine {
   Future<void> cancelJob(String jobId) async {
     cancelCalled = true;
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
@@ -350,10 +355,18 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open Cover Editor from bottom navigation
-    await tester.tap(find.text(AppRoute.coverEditor.bottomNavLabel));
+    final coverTab = find.text(AppRoute.coverEditor.bottomNavLabel);
+    await tester.ensureVisible(coverTab);
+    await tester.pumpAndSettle();
+    await tester.tap(coverTab);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('فتح ملف').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CoverEditorScreen),
+        matching: find.text('فتح ملف'),
+      ).first,
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('MP4 · فيديو'), findsOneWidget);

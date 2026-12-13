@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1028319072;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1585480898;
 
 // Section: executor
 
@@ -47,6 +47,50 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__space_analyzer__analyze_directory_space_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "analyze_directory_space",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            let api_root_dir = <String>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::api::space_analyzer::SpaceAnalyzerProgress,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::space_analyzer::analyze_directory_space(
+                            api_job_id,
+                            api_root_dir,
+                            api_sink,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__compare__analyze_video_comparison_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -87,6 +131,40 @@ fn wire__crate__api__compare__analyze_video_comparison_impl(
                         api_sample_count,
                         api_sink,
                     )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__batch_rename__apply_batch_rename_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "apply_batch_rename",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_items =
+                <Vec<crate::api::batch_rename::RenamePreviewItem>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::batch_rename::apply_batch_rename(api_items)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -161,6 +239,84 @@ fn wire__crate__api__cover_editor__capture_video_frame_impl(
                         api_timestamp_ms,
                         api_max_width,
                     )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__folder_diff__compare_two_folders_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "compare_two_folders",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            let api_dir_a = <String>::sse_decode(&mut deserializer);
+            let api_dir_b = <String>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::api::folder_diff::FolderDiffProgress,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::folder_diff::compare_two_folders(
+                            api_job_id, api_dir_a, api_dir_b, api_sink,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__image_compare__compare_two_images_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "compare_two_images",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path_a = <String>::sse_decode(&mut deserializer);
+            let api_path_b = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::image_compare::compare_two_images(api_path_a, api_path_b)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -549,6 +705,39 @@ fn wire__crate__api__cover_editor__inspect_cover_image_impl(
         },
     )
 }
+fn wire__crate__api__metadata_cleaner__inspect_file_metadata_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "inspect_file_metadata",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::metadata_cleaner::inspect_file_metadata(api_path)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__deep_search__normalize_search_text_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -577,6 +766,42 @@ fn wire__crate__api__deep_search__normalize_search_text_impl(
                 transform_result_sse::<_, ()>((move || {
                     let output_ok =
                         Ok::<_, ()>(crate::api::deep_search::normalize_search_text(&api_input))?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__batch_rename__preview_batch_rename_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "preview_batch_rename",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_root_dir = <String>::sse_decode(&mut deserializer);
+            let api_config =
+                <crate::api::batch_rename::RenameRuleConfig>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::batch_rename::preview_batch_rename(api_root_dir, api_config)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -750,6 +975,216 @@ fn wire__crate__api__duplicates__scan_duplicates_directory_impl(
         },
     )
 }
+fn wire__crate__api__media_health__scan_media_health_directory_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "scan_media_health_directory",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            let api_root_dir = <String>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::api::media_health::MediaHealthProgress,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::media_health::scan_media_health_directory(
+                            api_job_id,
+                            api_root_dir,
+                            api_sink,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__visual_similarity__scan_visual_similarity_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "scan_visual_similarity",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            let api_root_dir = <String>::sse_decode(&mut deserializer);
+            let api_max_hamming_bits = <i32>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::api::visual_similarity::VisualSimilarityProgress,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::visual_similarity::scan_visual_similarity(
+                            api_job_id,
+                            api_root_dir,
+                            api_max_hamming_bits,
+                            api_sink,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__lossless_trim__start_lossless_trim_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "start_lossless_trim",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            let api_input_path = <String>::sse_decode(&mut deserializer);
+            let api_output_path = <String>::sse_decode(&mut deserializer);
+            let api_start_ms = <i64>::sse_decode(&mut deserializer);
+            let api_end_ms = <i64>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::api::lossless_trim::LosslessTrimProgress,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::lossless_trim::start_lossless_trim(
+                            api_job_id,
+                            api_input_path,
+                            api_output_path,
+                            api_start_ms,
+                            api_end_ms,
+                            api_sink,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__metadata_cleaner__strip_file_metadata_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "strip_file_metadata",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_input_path = <String>::sse_decode(&mut deserializer);
+            let api_output_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::metadata_cleaner::strip_file_metadata(
+                        api_input_path,
+                        api_output_path,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__batch_rename__undo_batch_rename_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "undo_batch_rename",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_applied_pairs = <Vec<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::batch_rename::undo_batch_rename(api_applied_pairs)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 
 // Section: dart2rust
 
@@ -815,7 +1250,72 @@ impl SseDecode
 
 impl SseDecode
     for StreamSink<
+        crate::api::folder_diff::FolderDiffProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
         crate::api::laqtat::LaqtatExtractProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::api::lossless_trim::LosslessTrimProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::api::media_health::MediaHealthProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::api::space_analyzer::SpaceAnalyzerProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::api::visual_similarity::VisualSimilarityProgress,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -831,6 +1331,22 @@ impl SseDecode for String {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <Vec<u8>>::sse_decode(deserializer);
         return String::from_utf8(inner).unwrap();
+    }
+}
+
+impl SseDecode for crate::api::batch_rename::BatchRenameApplyResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_renamedCount = <i32>::sse_decode(deserializer);
+        let mut var_skippedCount = <i32>::sse_decode(deserializer);
+        let mut var_errors = <Vec<String>>::sse_decode(deserializer);
+        let mut var_appliedPairs = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::batch_rename::BatchRenameApplyResult {
+            renamed_count: var_renamedCount,
+            skipped_count: var_skippedCount,
+            errors: var_errors,
+            applied_pairs: var_appliedPairs,
+        };
     }
 }
 
@@ -1153,6 +1669,61 @@ impl SseDecode for f64 {
     }
 }
 
+impl SseDecode for crate::api::folder_diff::FolderDiffEntry {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_status = <i32>::sse_decode(deserializer);
+        let mut var_relativePath = <String>::sse_decode(deserializer);
+        let mut var_otherRelativePath = <String>::sse_decode(deserializer);
+        let mut var_fullPathA = <String>::sse_decode(deserializer);
+        let mut var_parentDirA = <String>::sse_decode(deserializer);
+        let mut var_fullPathB = <String>::sse_decode(deserializer);
+        let mut var_parentDirB = <String>::sse_decode(deserializer);
+        let mut var_sizeA = <i64>::sse_decode(deserializer);
+        let mut var_sizeB = <i64>::sse_decode(deserializer);
+        return crate::api::folder_diff::FolderDiffEntry {
+            status: var_status,
+            relative_path: var_relativePath,
+            other_relative_path: var_otherRelativePath,
+            full_path_a: var_fullPathA,
+            parent_dir_a: var_parentDirA,
+            full_path_b: var_fullPathB,
+            parent_dir_b: var_parentDirB,
+            size_a: var_sizeA,
+            size_b: var_sizeB,
+        };
+    }
+}
+
+impl SseDecode for crate::api::folder_diff::FolderDiffProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scannedA = <i32>::sse_decode(deserializer);
+        let mut var_scannedB = <i32>::sse_decode(deserializer);
+        let mut var_onlyInACount = <i32>::sse_decode(deserializer);
+        let mut var_onlyInBCount = <i32>::sse_decode(deserializer);
+        let mut var_differentCount = <i32>::sse_decode(deserializer);
+        let mut var_identicalCount = <i32>::sse_decode(deserializer);
+        let mut var_movedCount = <i32>::sse_decode(deserializer);
+        let mut var_entries =
+            <Vec<crate::api::folder_diff::FolderDiffEntry>>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        return crate::api::folder_diff::FolderDiffProgress {
+            scanned_a: var_scannedA,
+            scanned_b: var_scannedB,
+            only_in_a_count: var_onlyInACount,
+            only_in_b_count: var_onlyInBCount,
+            different_count: var_differentCount,
+            identical_count: var_identicalCount,
+            moved_count: var_movedCount,
+            entries: var_entries,
+            done: var_done,
+            error: var_error,
+        };
+    }
+}
+
 impl SseDecode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1164,6 +1735,44 @@ impl SseDecode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_i64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for crate::api::image_compare::ImageCompareResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_widthA = <i32>::sse_decode(deserializer);
+        let mut var_heightA = <i32>::sse_decode(deserializer);
+        let mut var_widthB = <i32>::sse_decode(deserializer);
+        let mut var_heightB = <i32>::sse_decode(deserializer);
+        let mut var_sizeABytes = <i64>::sse_decode(deserializer);
+        let mut var_sizeBBytes = <i64>::sse_decode(deserializer);
+        let mut var_psnrDb = <f64>::sse_decode(deserializer);
+        let mut var_ssimApprox = <f64>::sse_decode(deserializer);
+        let mut var_sharpnessA = <f64>::sse_decode(deserializer);
+        let mut var_sharpnessB = <f64>::sse_decode(deserializer);
+        let mut var_meanPixelDiff = <f64>::sse_decode(deserializer);
+        let mut var_pngA = <Vec<u8>>::sse_decode(deserializer);
+        let mut var_pngB = <Vec<u8>>::sse_decode(deserializer);
+        let mut var_heatmapPng = <Vec<u8>>::sse_decode(deserializer);
+        let mut var_summary = <String>::sse_decode(deserializer);
+        return crate::api::image_compare::ImageCompareResult {
+            width_a: var_widthA,
+            height_a: var_heightA,
+            width_b: var_widthB,
+            height_b: var_heightB,
+            size_a_bytes: var_sizeABytes,
+            size_b_bytes: var_sizeBBytes,
+            psnr_db: var_psnrDb,
+            ssim_approx: var_ssimApprox,
+            sharpness_a: var_sharpnessA,
+            sharpness_b: var_sharpnessB,
+            mean_pixel_diff: var_meanPixelDiff,
+            png_a: var_pngA,
+            png_b: var_pngB,
+            heatmap_png: var_heatmapPng,
+            summary: var_summary,
+        };
     }
 }
 
@@ -1312,6 +1921,20 @@ impl SseDecode for Vec<crate::api::duplicates::DuplicateItemData> {
     }
 }
 
+impl SseDecode for Vec<crate::api::folder_diff::FolderDiffEntry> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::folder_diff::FolderDiffEntry>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::laqtat::LaqtatFrameData> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1340,6 +1963,34 @@ impl SseDecode for Vec<crate::api::laqtat::LaqtatTileInput> {
     }
 }
 
+impl SseDecode for Vec<crate::api::media_health::MediaHealthItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::media_health::MediaHealthItem>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::metadata_cleaner::MetadataTagItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::metadata_cleaner::MetadataTagItem>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<i64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1361,6 +2012,92 @@ impl SseDecode for Vec<u8> {
             ans_.push(<u8>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::batch_rename::RenamePreviewItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::batch_rename::RenamePreviewItem>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::space_analyzer::SpaceFileEntry> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::space_analyzer::SpaceFileEntry>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::space_analyzer::SpaceFolderEntry> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::space_analyzer::SpaceFolderEntry>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::visual_similarity::VisualSimilarGroup> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(
+                <crate::api::visual_similarity::VisualSimilarGroup>::sse_decode(deserializer),
+            );
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::visual_similarity::VisualSimilarItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::visual_similarity::VisualSimilarItem>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for crate::api::lossless_trim::LosslessTrimProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_progress = <f64>::sse_decode(deserializer);
+        let mut var_outputPath = <Option<String>>::sse_decode(deserializer);
+        let mut var_outputSizeBytes = <i64>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        return crate::api::lossless_trim::LosslessTrimProgress {
+            progress: var_progress,
+            output_path: var_outputPath,
+            output_size_bytes: var_outputSizeBytes,
+            done: var_done,
+            error: var_error,
+        };
     }
 }
 
@@ -1394,6 +2131,94 @@ impl SseDecode for crate::api::cover_editor::MediaCoverInfo {
             cover_width: var_coverWidth,
             cover_height: var_coverHeight,
             cover_mime: var_coverMime,
+        };
+    }
+}
+
+impl SseDecode for crate::api::media_health::MediaHealthItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_fullPath = <String>::sse_decode(deserializer);
+        let mut var_parentDir = <String>::sse_decode(deserializer);
+        let mut var_relativePath = <String>::sse_decode(deserializer);
+        let mut var_detectedFormat = <String>::sse_decode(deserializer);
+        let mut var_width = <i32>::sse_decode(deserializer);
+        let mut var_height = <i32>::sse_decode(deserializer);
+        let mut var_durationMs = <i64>::sse_decode(deserializer);
+        let mut var_status = <i32>::sse_decode(deserializer);
+        let mut var_detail = <String>::sse_decode(deserializer);
+        return crate::api::media_health::MediaHealthItem {
+            name: var_name,
+            full_path: var_fullPath,
+            parent_dir: var_parentDir,
+            relative_path: var_relativePath,
+            detected_format: var_detectedFormat,
+            width: var_width,
+            height: var_height,
+            duration_ms: var_durationMs,
+            status: var_status,
+            detail: var_detail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::media_health::MediaHealthProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scannedFiles = <i32>::sse_decode(deserializer);
+        let mut var_healthyCount = <i32>::sse_decode(deserializer);
+        let mut var_warningCount = <i32>::sse_decode(deserializer);
+        let mut var_corruptCount = <i32>::sse_decode(deserializer);
+        let mut var_items =
+            <Vec<crate::api::media_health::MediaHealthItem>>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        return crate::api::media_health::MediaHealthProgress {
+            scanned_files: var_scannedFiles,
+            healthy_count: var_healthyCount,
+            warning_count: var_warningCount,
+            corrupt_count: var_corruptCount,
+            items: var_items,
+            done: var_done,
+            error: var_error,
+        };
+    }
+}
+
+impl SseDecode for crate::api::metadata_cleaner::MetadataInspectResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_fileName = <String>::sse_decode(deserializer);
+        let mut var_formatName = <String>::sse_decode(deserializer);
+        let mut var_sizeBytes = <i64>::sse_decode(deserializer);
+        let mut var_sensitiveCount = <i32>::sse_decode(deserializer);
+        let mut var_tags =
+            <Vec<crate::api::metadata_cleaner::MetadataTagItem>>::sse_decode(deserializer);
+        let mut var_cleanSupported = <bool>::sse_decode(deserializer);
+        return crate::api::metadata_cleaner::MetadataInspectResult {
+            file_name: var_fileName,
+            format_name: var_formatName,
+            size_bytes: var_sizeBytes,
+            sensitive_count: var_sensitiveCount,
+            tags: var_tags,
+            clean_supported: var_cleanSupported,
+        };
+    }
+}
+
+impl SseDecode for crate::api::metadata_cleaner::MetadataTagItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scope = <String>::sse_decode(deserializer);
+        let mut var_key = <String>::sse_decode(deserializer);
+        let mut var_value = <String>::sse_decode(deserializer);
+        let mut var_isSensitive = <bool>::sse_decode(deserializer);
+        return crate::api::metadata_cleaner::MetadataTagItem {
+            scope: var_scope,
+            key: var_key,
+            value: var_value,
+            is_sensitive: var_isSensitive,
         };
     }
 }
@@ -1446,6 +2271,130 @@ impl SseDecode for Option<Vec<u8>> {
     }
 }
 
+impl SseDecode for crate::api::batch_rename::RenamePreviewItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_oldName = <String>::sse_decode(deserializer);
+        let mut var_newName = <String>::sse_decode(deserializer);
+        let mut var_oldPath = <String>::sse_decode(deserializer);
+        let mut var_newPath = <String>::sse_decode(deserializer);
+        let mut var_parentDir = <String>::sse_decode(deserializer);
+        let mut var_resolutionTag = <String>::sse_decode(deserializer);
+        let mut var_changed = <bool>::sse_decode(deserializer);
+        let mut var_collision = <bool>::sse_decode(deserializer);
+        return crate::api::batch_rename::RenamePreviewItem {
+            old_name: var_oldName,
+            new_name: var_newName,
+            old_path: var_oldPath,
+            new_path: var_newPath,
+            parent_dir: var_parentDir,
+            resolution_tag: var_resolutionTag,
+            changed: var_changed,
+            collision: var_collision,
+        };
+    }
+}
+
+impl SseDecode for crate::api::batch_rename::RenameRuleConfig {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_findText = <String>::sse_decode(deserializer);
+        let mut var_replaceText = <String>::sse_decode(deserializer);
+        let mut var_prefix = <String>::sse_decode(deserializer);
+        let mut var_suffix = <String>::sse_decode(deserializer);
+        let mut var_pattern = <String>::sse_decode(deserializer);
+        let mut var_startIndex = <i32>::sse_decode(deserializer);
+        let mut var_arabicNormalizeMatch = <bool>::sse_decode(deserializer);
+        let mut var_lowercase = <bool>::sse_decode(deserializer);
+        let mut var_replaceSpaces = <bool>::sse_decode(deserializer);
+        let mut var_recursive = <bool>::sse_decode(deserializer);
+        return crate::api::batch_rename::RenameRuleConfig {
+            find_text: var_findText,
+            replace_text: var_replaceText,
+            prefix: var_prefix,
+            suffix: var_suffix,
+            pattern: var_pattern,
+            start_index: var_startIndex,
+            arabic_normalize_match: var_arabicNormalizeMatch,
+            lowercase: var_lowercase,
+            replace_spaces: var_replaceSpaces,
+            recursive: var_recursive,
+        };
+    }
+}
+
+impl SseDecode for crate::api::space_analyzer::SpaceAnalyzerProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scannedFiles = <i32>::sse_decode(deserializer);
+        let mut var_totalBytes = <i64>::sse_decode(deserializer);
+        let mut var_videoBytes = <i64>::sse_decode(deserializer);
+        let mut var_imageBytes = <i64>::sse_decode(deserializer);
+        let mut var_audioBytes = <i64>::sse_decode(deserializer);
+        let mut var_docBytes = <i64>::sse_decode(deserializer);
+        let mut var_otherBytes = <i64>::sse_decode(deserializer);
+        let mut var_folders =
+            <Vec<crate::api::space_analyzer::SpaceFolderEntry>>::sse_decode(deserializer);
+        let mut var_largestFiles =
+            <Vec<crate::api::space_analyzer::SpaceFileEntry>>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        return crate::api::space_analyzer::SpaceAnalyzerProgress {
+            scanned_files: var_scannedFiles,
+            total_bytes: var_totalBytes,
+            video_bytes: var_videoBytes,
+            image_bytes: var_imageBytes,
+            audio_bytes: var_audioBytes,
+            doc_bytes: var_docBytes,
+            other_bytes: var_otherBytes,
+            folders: var_folders,
+            largest_files: var_largestFiles,
+            done: var_done,
+            error: var_error,
+        };
+    }
+}
+
+impl SseDecode for crate::api::space_analyzer::SpaceFileEntry {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_fullPath = <String>::sse_decode(deserializer);
+        let mut var_parentDir = <String>::sse_decode(deserializer);
+        let mut var_relativePath = <String>::sse_decode(deserializer);
+        let mut var_category = <i32>::sse_decode(deserializer);
+        let mut var_sizeBytes = <i64>::sse_decode(deserializer);
+        let mut var_sharePct = <f64>::sse_decode(deserializer);
+        return crate::api::space_analyzer::SpaceFileEntry {
+            name: var_name,
+            full_path: var_fullPath,
+            parent_dir: var_parentDir,
+            relative_path: var_relativePath,
+            category: var_category,
+            size_bytes: var_sizeBytes,
+            share_pct: var_sharePct,
+        };
+    }
+}
+
+impl SseDecode for crate::api::space_analyzer::SpaceFolderEntry {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_fullPath = <String>::sse_decode(deserializer);
+        let mut var_totalBytes = <i64>::sse_decode(deserializer);
+        let mut var_fileCount = <i32>::sse_decode(deserializer);
+        let mut var_sharePct = <f64>::sse_decode(deserializer);
+        return crate::api::space_analyzer::SpaceFolderEntry {
+            name: var_name,
+            full_path: var_fullPath,
+            total_bytes: var_totalBytes,
+            file_count: var_fileCount,
+            share_pct: var_sharePct,
+        };
+    }
+}
+
 impl SseDecode for u8 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1458,6 +2407,70 @@ impl SseDecode for () {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
+impl SseDecode for crate::api::visual_similarity::VisualSimilarGroup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_isVideo = <bool>::sse_decode(deserializer);
+        let mut var_similarityPct = <i32>::sse_decode(deserializer);
+        let mut var_totalSizeBytes = <i64>::sse_decode(deserializer);
+        let mut var_items =
+            <Vec<crate::api::visual_similarity::VisualSimilarItem>>::sse_decode(deserializer);
+        return crate::api::visual_similarity::VisualSimilarGroup {
+            is_video: var_isVideo,
+            similarity_pct: var_similarityPct,
+            total_size_bytes: var_totalSizeBytes,
+            items: var_items,
+        };
+    }
+}
+
+impl SseDecode for crate::api::visual_similarity::VisualSimilarItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_fullPath = <String>::sse_decode(deserializer);
+        let mut var_parentDir = <String>::sse_decode(deserializer);
+        let mut var_relativePath = <String>::sse_decode(deserializer);
+        let mut var_isVideo = <bool>::sse_decode(deserializer);
+        let mut var_width = <i32>::sse_decode(deserializer);
+        let mut var_height = <i32>::sse_decode(deserializer);
+        let mut var_sizeBytes = <i64>::sse_decode(deserializer);
+        let mut var_durationMs = <i64>::sse_decode(deserializer);
+        let mut var_dhashHex = <String>::sse_decode(deserializer);
+        return crate::api::visual_similarity::VisualSimilarItem {
+            name: var_name,
+            full_path: var_fullPath,
+            parent_dir: var_parentDir,
+            relative_path: var_relativePath,
+            is_video: var_isVideo,
+            width: var_width,
+            height: var_height,
+            size_bytes: var_sizeBytes,
+            duration_ms: var_durationMs,
+            dhash_hex: var_dhashHex,
+        };
+    }
+}
+
+impl SseDecode for crate::api::visual_similarity::VisualSimilarityProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scannedFiles = <i32>::sse_decode(deserializer);
+        let mut var_hashedFiles = <i32>::sse_decode(deserializer);
+        let mut var_groups =
+            <Vec<crate::api::visual_similarity::VisualSimilarGroup>>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        return crate::api::visual_similarity::VisualSimilarityProgress {
+            scanned_files: var_scannedFiles,
+            hashed_files: var_hashedFiles,
+            groups: var_groups,
+            done: var_done,
+            error: var_error,
+        };
+    }
+}
+
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -1467,87 +2480,153 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__compare__analyze_video_comparison_impl(
+        1 => wire__crate__api__space_analyzer__analyze_directory_space_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        2 => wire__crate__api__cover_editor__cancel_job_impl(port, ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__cover_editor__capture_video_frame_impl(
+        2 => wire__crate__api__compare__analyze_video_comparison_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        4 => wire__crate__api__laqtat__compute_laqtat_timestamps_impl(
+        3 => wire__crate__api__batch_rename__apply_batch_rename_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        5 => wire__crate__api__deep_search__deep_search_directory_impl(
+        4 => wire__crate__api__cover_editor__cancel_job_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__cover_editor__capture_video_frame_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        6 => wire__crate__api__duplicates__delete_file_at_path_impl(
+        6 => wire__crate__api__folder_diff__compare_two_folders_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => {
+        7 => wire__crate__api__image_compare__compare_two_images_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        8 => wire__crate__api__laqtat__compute_laqtat_timestamps_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        9 => wire__crate__api__deep_search__deep_search_directory_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        10 => wire__crate__api__duplicates__delete_file_at_path_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        11 => {
             wire__crate__api__dual_player__dual_player_close_impl(port, ptr, rust_vec_len, data_len)
         }
-        8 => {
+        12 => {
             wire__crate__api__dual_player__dual_player_open_impl(port, ptr, rust_vec_len, data_len)
         }
-        9 => {
+        13 => {
             wire__crate__api__dual_player__dual_player_seek_impl(port, ptr, rust_vec_len, data_len)
         }
-        10 => wire__crate__api__dual_player__dual_player_step_next_impl(
+        14 => wire__crate__api__dual_player__dual_player_step_next_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__laqtat__export_laqtat_sheet_impl(port, ptr, rust_vec_len, data_len),
-        12 => {
+        15 => wire__crate__api__laqtat__export_laqtat_sheet_impl(port, ptr, rust_vec_len, data_len),
+        16 => {
             wire__crate__api__laqtat__extract_laqtat_frames_impl(port, ptr, rust_vec_len, data_len)
         }
-        13 => wire__crate__api__cover_editor__inspect_cover_image_impl(
+        17 => wire__crate__api__cover_editor__inspect_cover_image_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__deep_search__normalize_search_text_impl(
+        18 => wire__crate__api__metadata_cleaner__inspect_file_metadata_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__cover_editor__probe_media_cover_impl(
+        19 => wire__crate__api__deep_search__normalize_search_text_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__compare__probe_video_for_compare_impl(
+        20 => wire__crate__api__batch_rename__preview_batch_rename_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__cover_editor__save_cover_and_metadata_impl(
+        21 => wire__crate__api__cover_editor__probe_media_cover_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__duplicates__scan_duplicates_directory_impl(
+        22 => wire__crate__api__compare__probe_video_for_compare_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        23 => wire__crate__api__cover_editor__save_cover_and_metadata_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        24 => wire__crate__api__duplicates__scan_duplicates_directory_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        25 => wire__crate__api__media_health__scan_media_health_directory_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        26 => wire__crate__api__visual_similarity__scan_visual_similarity_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        27 => wire__crate__api__lossless_trim__start_lossless_trim_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        28 => wire__crate__api__metadata_cleaner__strip_file_metadata_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        29 => wire__crate__api__batch_rename__undo_batch_rename_impl(
             port,
             ptr,
             rust_vec_len,
@@ -1571,6 +2650,29 @@ fn pde_ffi_dispatcher_sync_impl(
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::batch_rename::BatchRenameApplyResult {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.renamed_count.into_into_dart().into_dart(),
+            self.skipped_count.into_into_dart().into_dart(),
+            self.errors.into_into_dart().into_dart(),
+            self.applied_pairs.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::batch_rename::BatchRenameApplyResult
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::batch_rename::BatchRenameApplyResult>
+    for crate::api::batch_rename::BatchRenameApplyResult
+{
+    fn into_into_dart(self) -> crate::api::batch_rename::BatchRenameApplyResult {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::compare::CompareAnalysisProgress {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -1931,6 +3033,97 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::duplicates::DuplicateScanProg
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::folder_diff::FolderDiffEntry {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.status.into_into_dart().into_dart(),
+            self.relative_path.into_into_dart().into_dart(),
+            self.other_relative_path.into_into_dart().into_dart(),
+            self.full_path_a.into_into_dart().into_dart(),
+            self.parent_dir_a.into_into_dart().into_dart(),
+            self.full_path_b.into_into_dart().into_dart(),
+            self.parent_dir_b.into_into_dart().into_dart(),
+            self.size_a.into_into_dart().into_dart(),
+            self.size_b.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::folder_diff::FolderDiffEntry
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::folder_diff::FolderDiffEntry>
+    for crate::api::folder_diff::FolderDiffEntry
+{
+    fn into_into_dart(self) -> crate::api::folder_diff::FolderDiffEntry {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::folder_diff::FolderDiffProgress {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.scanned_a.into_into_dart().into_dart(),
+            self.scanned_b.into_into_dart().into_dart(),
+            self.only_in_a_count.into_into_dart().into_dart(),
+            self.only_in_b_count.into_into_dart().into_dart(),
+            self.different_count.into_into_dart().into_dart(),
+            self.identical_count.into_into_dart().into_dart(),
+            self.moved_count.into_into_dart().into_dart(),
+            self.entries.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::folder_diff::FolderDiffProgress
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::folder_diff::FolderDiffProgress>
+    for crate::api::folder_diff::FolderDiffProgress
+{
+    fn into_into_dart(self) -> crate::api::folder_diff::FolderDiffProgress {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::image_compare::ImageCompareResult {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.width_a.into_into_dart().into_dart(),
+            self.height_a.into_into_dart().into_dart(),
+            self.width_b.into_into_dart().into_dart(),
+            self.height_b.into_into_dart().into_dart(),
+            self.size_a_bytes.into_into_dart().into_dart(),
+            self.size_b_bytes.into_into_dart().into_dart(),
+            self.psnr_db.into_into_dart().into_dart(),
+            self.ssim_approx.into_into_dart().into_dart(),
+            self.sharpness_a.into_into_dart().into_dart(),
+            self.sharpness_b.into_into_dart().into_dart(),
+            self.mean_pixel_diff.into_into_dart().into_dart(),
+            self.png_a.into_into_dart().into_dart(),
+            self.png_b.into_into_dart().into_dart(),
+            self.heatmap_png.into_into_dart().into_dart(),
+            self.summary.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::image_compare::ImageCompareResult
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::image_compare::ImageCompareResult>
+    for crate::api::image_compare::ImageCompareResult
+{
+    fn into_into_dart(self) -> crate::api::image_compare::ImageCompareResult {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::cover_editor::ImagePayload {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2044,6 +3237,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::laqtat::LaqtatTileInput>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::lossless_trim::LosslessTrimProgress {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.progress.into_into_dart().into_dart(),
+            self.output_path.into_into_dart().into_dart(),
+            self.output_size_bytes.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::lossless_trim::LosslessTrimProgress
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::lossless_trim::LosslessTrimProgress>
+    for crate::api::lossless_trim::LosslessTrimProgress
+{
+    fn into_into_dart(self) -> crate::api::lossless_trim::LosslessTrimProgress {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::cover_editor::MediaCoverInfo {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2072,6 +3289,321 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::cover_editor::MediaCoverInfo>
     for crate::api::cover_editor::MediaCoverInfo
 {
     fn into_into_dart(self) -> crate::api::cover_editor::MediaCoverInfo {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::media_health::MediaHealthItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.full_path.into_into_dart().into_dart(),
+            self.parent_dir.into_into_dart().into_dart(),
+            self.relative_path.into_into_dart().into_dart(),
+            self.detected_format.into_into_dart().into_dart(),
+            self.width.into_into_dart().into_dart(),
+            self.height.into_into_dart().into_dart(),
+            self.duration_ms.into_into_dart().into_dart(),
+            self.status.into_into_dart().into_dart(),
+            self.detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::media_health::MediaHealthItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::media_health::MediaHealthItem>
+    for crate::api::media_health::MediaHealthItem
+{
+    fn into_into_dart(self) -> crate::api::media_health::MediaHealthItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::media_health::MediaHealthProgress {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.scanned_files.into_into_dart().into_dart(),
+            self.healthy_count.into_into_dart().into_dart(),
+            self.warning_count.into_into_dart().into_dart(),
+            self.corrupt_count.into_into_dart().into_dart(),
+            self.items.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::media_health::MediaHealthProgress
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::media_health::MediaHealthProgress>
+    for crate::api::media_health::MediaHealthProgress
+{
+    fn into_into_dart(self) -> crate::api::media_health::MediaHealthProgress {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::metadata_cleaner::MetadataInspectResult {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.file_name.into_into_dart().into_dart(),
+            self.format_name.into_into_dart().into_dart(),
+            self.size_bytes.into_into_dart().into_dart(),
+            self.sensitive_count.into_into_dart().into_dart(),
+            self.tags.into_into_dart().into_dart(),
+            self.clean_supported.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::metadata_cleaner::MetadataInspectResult
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::metadata_cleaner::MetadataInspectResult>
+    for crate::api::metadata_cleaner::MetadataInspectResult
+{
+    fn into_into_dart(self) -> crate::api::metadata_cleaner::MetadataInspectResult {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::metadata_cleaner::MetadataTagItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.scope.into_into_dart().into_dart(),
+            self.key.into_into_dart().into_dart(),
+            self.value.into_into_dart().into_dart(),
+            self.is_sensitive.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::metadata_cleaner::MetadataTagItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::metadata_cleaner::MetadataTagItem>
+    for crate::api::metadata_cleaner::MetadataTagItem
+{
+    fn into_into_dart(self) -> crate::api::metadata_cleaner::MetadataTagItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::batch_rename::RenamePreviewItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.old_name.into_into_dart().into_dart(),
+            self.new_name.into_into_dart().into_dart(),
+            self.old_path.into_into_dart().into_dart(),
+            self.new_path.into_into_dart().into_dart(),
+            self.parent_dir.into_into_dart().into_dart(),
+            self.resolution_tag.into_into_dart().into_dart(),
+            self.changed.into_into_dart().into_dart(),
+            self.collision.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::batch_rename::RenamePreviewItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::batch_rename::RenamePreviewItem>
+    for crate::api::batch_rename::RenamePreviewItem
+{
+    fn into_into_dart(self) -> crate::api::batch_rename::RenamePreviewItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::batch_rename::RenameRuleConfig {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.find_text.into_into_dart().into_dart(),
+            self.replace_text.into_into_dart().into_dart(),
+            self.prefix.into_into_dart().into_dart(),
+            self.suffix.into_into_dart().into_dart(),
+            self.pattern.into_into_dart().into_dart(),
+            self.start_index.into_into_dart().into_dart(),
+            self.arabic_normalize_match.into_into_dart().into_dart(),
+            self.lowercase.into_into_dart().into_dart(),
+            self.replace_spaces.into_into_dart().into_dart(),
+            self.recursive.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::batch_rename::RenameRuleConfig
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::batch_rename::RenameRuleConfig>
+    for crate::api::batch_rename::RenameRuleConfig
+{
+    fn into_into_dart(self) -> crate::api::batch_rename::RenameRuleConfig {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::space_analyzer::SpaceAnalyzerProgress {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.scanned_files.into_into_dart().into_dart(),
+            self.total_bytes.into_into_dart().into_dart(),
+            self.video_bytes.into_into_dart().into_dart(),
+            self.image_bytes.into_into_dart().into_dart(),
+            self.audio_bytes.into_into_dart().into_dart(),
+            self.doc_bytes.into_into_dart().into_dart(),
+            self.other_bytes.into_into_dart().into_dart(),
+            self.folders.into_into_dart().into_dart(),
+            self.largest_files.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::space_analyzer::SpaceAnalyzerProgress
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::space_analyzer::SpaceAnalyzerProgress>
+    for crate::api::space_analyzer::SpaceAnalyzerProgress
+{
+    fn into_into_dart(self) -> crate::api::space_analyzer::SpaceAnalyzerProgress {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::space_analyzer::SpaceFileEntry {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.full_path.into_into_dart().into_dart(),
+            self.parent_dir.into_into_dart().into_dart(),
+            self.relative_path.into_into_dart().into_dart(),
+            self.category.into_into_dart().into_dart(),
+            self.size_bytes.into_into_dart().into_dart(),
+            self.share_pct.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::space_analyzer::SpaceFileEntry
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::space_analyzer::SpaceFileEntry>
+    for crate::api::space_analyzer::SpaceFileEntry
+{
+    fn into_into_dart(self) -> crate::api::space_analyzer::SpaceFileEntry {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::space_analyzer::SpaceFolderEntry {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.full_path.into_into_dart().into_dart(),
+            self.total_bytes.into_into_dart().into_dart(),
+            self.file_count.into_into_dart().into_dart(),
+            self.share_pct.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::space_analyzer::SpaceFolderEntry
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::space_analyzer::SpaceFolderEntry>
+    for crate::api::space_analyzer::SpaceFolderEntry
+{
+    fn into_into_dart(self) -> crate::api::space_analyzer::SpaceFolderEntry {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::visual_similarity::VisualSimilarGroup {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.is_video.into_into_dart().into_dart(),
+            self.similarity_pct.into_into_dart().into_dart(),
+            self.total_size_bytes.into_into_dart().into_dart(),
+            self.items.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::visual_similarity::VisualSimilarGroup
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::visual_similarity::VisualSimilarGroup>
+    for crate::api::visual_similarity::VisualSimilarGroup
+{
+    fn into_into_dart(self) -> crate::api::visual_similarity::VisualSimilarGroup {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::visual_similarity::VisualSimilarItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.full_path.into_into_dart().into_dart(),
+            self.parent_dir.into_into_dart().into_dart(),
+            self.relative_path.into_into_dart().into_dart(),
+            self.is_video.into_into_dart().into_dart(),
+            self.width.into_into_dart().into_dart(),
+            self.height.into_into_dart().into_dart(),
+            self.size_bytes.into_into_dart().into_dart(),
+            self.duration_ms.into_into_dart().into_dart(),
+            self.dhash_hex.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::visual_similarity::VisualSimilarItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::visual_similarity::VisualSimilarItem>
+    for crate::api::visual_similarity::VisualSimilarItem
+{
+    fn into_into_dart(self) -> crate::api::visual_similarity::VisualSimilarItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::visual_similarity::VisualSimilarityProgress {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.scanned_files.into_into_dart().into_dart(),
+            self.hashed_files.into_into_dart().into_dart(),
+            self.groups.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::visual_similarity::VisualSimilarityProgress
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::visual_similarity::VisualSimilarityProgress>
+    for crate::api::visual_similarity::VisualSimilarityProgress
+{
+    fn into_into_dart(self) -> crate::api::visual_similarity::VisualSimilarityProgress {
         self
     }
 }
@@ -2133,7 +3665,67 @@ impl SseEncode
 
 impl SseEncode
     for StreamSink<
+        crate::api::folder_diff::FolderDiffProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
         crate::api::laqtat::LaqtatExtractProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
+        crate::api::lossless_trim::LosslessTrimProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
+        crate::api::media_health::MediaHealthProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
+        crate::api::space_analyzer::SpaceAnalyzerProgress,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
+        crate::api::visual_similarity::VisualSimilarityProgress,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -2147,6 +3739,16 @@ impl SseEncode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<u8>>::sse_encode(self.into_bytes(), serializer);
+    }
+}
+
+impl SseEncode for crate::api::batch_rename::BatchRenameApplyResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.renamed_count, serializer);
+        <i32>::sse_encode(self.skipped_count, serializer);
+        <Vec<String>>::sse_encode(self.errors, serializer);
+        <Vec<String>>::sse_encode(self.applied_pairs, serializer);
     }
 }
 
@@ -2352,6 +3954,37 @@ impl SseEncode for f64 {
     }
 }
 
+impl SseEncode for crate::api::folder_diff::FolderDiffEntry {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.status, serializer);
+        <String>::sse_encode(self.relative_path, serializer);
+        <String>::sse_encode(self.other_relative_path, serializer);
+        <String>::sse_encode(self.full_path_a, serializer);
+        <String>::sse_encode(self.parent_dir_a, serializer);
+        <String>::sse_encode(self.full_path_b, serializer);
+        <String>::sse_encode(self.parent_dir_b, serializer);
+        <i64>::sse_encode(self.size_a, serializer);
+        <i64>::sse_encode(self.size_b, serializer);
+    }
+}
+
+impl SseEncode for crate::api::folder_diff::FolderDiffProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.scanned_a, serializer);
+        <i32>::sse_encode(self.scanned_b, serializer);
+        <i32>::sse_encode(self.only_in_a_count, serializer);
+        <i32>::sse_encode(self.only_in_b_count, serializer);
+        <i32>::sse_encode(self.different_count, serializer);
+        <i32>::sse_encode(self.identical_count, serializer);
+        <i32>::sse_encode(self.moved_count, serializer);
+        <Vec<crate::api::folder_diff::FolderDiffEntry>>::sse_encode(self.entries, serializer);
+        <bool>::sse_encode(self.done, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+    }
+}
+
 impl SseEncode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2363,6 +3996,27 @@ impl SseEncode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for crate::api::image_compare::ImageCompareResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.width_a, serializer);
+        <i32>::sse_encode(self.height_a, serializer);
+        <i32>::sse_encode(self.width_b, serializer);
+        <i32>::sse_encode(self.height_b, serializer);
+        <i64>::sse_encode(self.size_a_bytes, serializer);
+        <i64>::sse_encode(self.size_b_bytes, serializer);
+        <f64>::sse_encode(self.psnr_db, serializer);
+        <f64>::sse_encode(self.ssim_approx, serializer);
+        <f64>::sse_encode(self.sharpness_a, serializer);
+        <f64>::sse_encode(self.sharpness_b, serializer);
+        <f64>::sse_encode(self.mean_pixel_diff, serializer);
+        <Vec<u8>>::sse_encode(self.png_a, serializer);
+        <Vec<u8>>::sse_encode(self.png_b, serializer);
+        <Vec<u8>>::sse_encode(self.heatmap_png, serializer);
+        <String>::sse_encode(self.summary, serializer);
     }
 }
 
@@ -2464,6 +4118,16 @@ impl SseEncode for Vec<crate::api::duplicates::DuplicateItemData> {
     }
 }
 
+impl SseEncode for Vec<crate::api::folder_diff::FolderDiffEntry> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::folder_diff::FolderDiffEntry>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::laqtat::LaqtatFrameData> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2480,6 +4144,26 @@ impl SseEncode for Vec<crate::api::laqtat::LaqtatTileInput> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::laqtat::LaqtatTileInput>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::media_health::MediaHealthItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::media_health::MediaHealthItem>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::metadata_cleaner::MetadataTagItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::metadata_cleaner::MetadataTagItem>::sse_encode(item, serializer);
         }
     }
 }
@@ -2504,6 +4188,67 @@ impl SseEncode for Vec<u8> {
     }
 }
 
+impl SseEncode for Vec<crate::api::batch_rename::RenamePreviewItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::batch_rename::RenamePreviewItem>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::space_analyzer::SpaceFileEntry> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::space_analyzer::SpaceFileEntry>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::space_analyzer::SpaceFolderEntry> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::space_analyzer::SpaceFolderEntry>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::visual_similarity::VisualSimilarGroup> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::visual_similarity::VisualSimilarGroup>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::visual_similarity::VisualSimilarItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::visual_similarity::VisualSimilarItem>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for crate::api::lossless_trim::LosslessTrimProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f64>::sse_encode(self.progress, serializer);
+        <Option<String>>::sse_encode(self.output_path, serializer);
+        <i64>::sse_encode(self.output_size_bytes, serializer);
+        <bool>::sse_encode(self.done, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+    }
+}
+
 impl SseEncode for crate::api::cover_editor::MediaCoverInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2520,6 +4265,57 @@ impl SseEncode for crate::api::cover_editor::MediaCoverInfo {
         <i32>::sse_encode(self.cover_width, serializer);
         <i32>::sse_encode(self.cover_height, serializer);
         <String>::sse_encode(self.cover_mime, serializer);
+    }
+}
+
+impl SseEncode for crate::api::media_health::MediaHealthItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.full_path, serializer);
+        <String>::sse_encode(self.parent_dir, serializer);
+        <String>::sse_encode(self.relative_path, serializer);
+        <String>::sse_encode(self.detected_format, serializer);
+        <i32>::sse_encode(self.width, serializer);
+        <i32>::sse_encode(self.height, serializer);
+        <i64>::sse_encode(self.duration_ms, serializer);
+        <i32>::sse_encode(self.status, serializer);
+        <String>::sse_encode(self.detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::media_health::MediaHealthProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.scanned_files, serializer);
+        <i32>::sse_encode(self.healthy_count, serializer);
+        <i32>::sse_encode(self.warning_count, serializer);
+        <i32>::sse_encode(self.corrupt_count, serializer);
+        <Vec<crate::api::media_health::MediaHealthItem>>::sse_encode(self.items, serializer);
+        <bool>::sse_encode(self.done, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+    }
+}
+
+impl SseEncode for crate::api::metadata_cleaner::MetadataInspectResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.file_name, serializer);
+        <String>::sse_encode(self.format_name, serializer);
+        <i64>::sse_encode(self.size_bytes, serializer);
+        <i32>::sse_encode(self.sensitive_count, serializer);
+        <Vec<crate::api::metadata_cleaner::MetadataTagItem>>::sse_encode(self.tags, serializer);
+        <bool>::sse_encode(self.clean_supported, serializer);
+    }
+}
+
+impl SseEncode for crate::api::metadata_cleaner::MetadataTagItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.scope, serializer);
+        <String>::sse_encode(self.key, serializer);
+        <String>::sse_encode(self.value, serializer);
+        <bool>::sse_encode(self.is_sensitive, serializer);
     }
 }
 
@@ -2563,6 +4359,80 @@ impl SseEncode for Option<Vec<u8>> {
     }
 }
 
+impl SseEncode for crate::api::batch_rename::RenamePreviewItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.old_name, serializer);
+        <String>::sse_encode(self.new_name, serializer);
+        <String>::sse_encode(self.old_path, serializer);
+        <String>::sse_encode(self.new_path, serializer);
+        <String>::sse_encode(self.parent_dir, serializer);
+        <String>::sse_encode(self.resolution_tag, serializer);
+        <bool>::sse_encode(self.changed, serializer);
+        <bool>::sse_encode(self.collision, serializer);
+    }
+}
+
+impl SseEncode for crate::api::batch_rename::RenameRuleConfig {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.find_text, serializer);
+        <String>::sse_encode(self.replace_text, serializer);
+        <String>::sse_encode(self.prefix, serializer);
+        <String>::sse_encode(self.suffix, serializer);
+        <String>::sse_encode(self.pattern, serializer);
+        <i32>::sse_encode(self.start_index, serializer);
+        <bool>::sse_encode(self.arabic_normalize_match, serializer);
+        <bool>::sse_encode(self.lowercase, serializer);
+        <bool>::sse_encode(self.replace_spaces, serializer);
+        <bool>::sse_encode(self.recursive, serializer);
+    }
+}
+
+impl SseEncode for crate::api::space_analyzer::SpaceAnalyzerProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.scanned_files, serializer);
+        <i64>::sse_encode(self.total_bytes, serializer);
+        <i64>::sse_encode(self.video_bytes, serializer);
+        <i64>::sse_encode(self.image_bytes, serializer);
+        <i64>::sse_encode(self.audio_bytes, serializer);
+        <i64>::sse_encode(self.doc_bytes, serializer);
+        <i64>::sse_encode(self.other_bytes, serializer);
+        <Vec<crate::api::space_analyzer::SpaceFolderEntry>>::sse_encode(self.folders, serializer);
+        <Vec<crate::api::space_analyzer::SpaceFileEntry>>::sse_encode(
+            self.largest_files,
+            serializer,
+        );
+        <bool>::sse_encode(self.done, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+    }
+}
+
+impl SseEncode for crate::api::space_analyzer::SpaceFileEntry {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.full_path, serializer);
+        <String>::sse_encode(self.parent_dir, serializer);
+        <String>::sse_encode(self.relative_path, serializer);
+        <i32>::sse_encode(self.category, serializer);
+        <i64>::sse_encode(self.size_bytes, serializer);
+        <f64>::sse_encode(self.share_pct, serializer);
+    }
+}
+
+impl SseEncode for crate::api::space_analyzer::SpaceFolderEntry {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.full_path, serializer);
+        <i64>::sse_encode(self.total_bytes, serializer);
+        <i32>::sse_encode(self.file_count, serializer);
+        <f64>::sse_encode(self.share_pct, serializer);
+    }
+}
+
 impl SseEncode for u8 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2573,6 +4443,46 @@ impl SseEncode for u8 {
 impl SseEncode for () {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
+}
+
+impl SseEncode for crate::api::visual_similarity::VisualSimilarGroup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_video, serializer);
+        <i32>::sse_encode(self.similarity_pct, serializer);
+        <i64>::sse_encode(self.total_size_bytes, serializer);
+        <Vec<crate::api::visual_similarity::VisualSimilarItem>>::sse_encode(self.items, serializer);
+    }
+}
+
+impl SseEncode for crate::api::visual_similarity::VisualSimilarItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.full_path, serializer);
+        <String>::sse_encode(self.parent_dir, serializer);
+        <String>::sse_encode(self.relative_path, serializer);
+        <bool>::sse_encode(self.is_video, serializer);
+        <i32>::sse_encode(self.width, serializer);
+        <i32>::sse_encode(self.height, serializer);
+        <i64>::sse_encode(self.size_bytes, serializer);
+        <i64>::sse_encode(self.duration_ms, serializer);
+        <String>::sse_encode(self.dhash_hex, serializer);
+    }
+}
+
+impl SseEncode for crate::api::visual_similarity::VisualSimilarityProgress {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.scanned_files, serializer);
+        <i32>::sse_encode(self.hashed_files, serializer);
+        <Vec<crate::api::visual_similarity::VisualSimilarGroup>>::sse_encode(
+            self.groups,
+            serializer,
+        );
+        <bool>::sse_encode(self.done, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+    }
 }
 
 #[cfg(not(target_family = "wasm"))]

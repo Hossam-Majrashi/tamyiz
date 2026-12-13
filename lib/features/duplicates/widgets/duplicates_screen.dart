@@ -70,7 +70,7 @@ class DuplicatesScreen extends ConsumerWidget {
           padding: EdgeInsets.all(compact ? 20 : 24),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
+              constraints: const BoxConstraints(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

@@ -173,6 +173,51 @@ const uint8_t* tamyiz_deck_step(
 
 void tamyiz_deck_close(TamyizVideoDeck* deck);
 
+int32_t tamyiz_lossless_trim(
+    const char* input_path,
+    const char* output_path,
+    int64_t start_ms,
+    int64_t end_ms,
+    const volatile int32_t* cancel_flag,
+    TamyizProgressCb progress_cb,
+    void* userdata,
+    char** error_out
+);
+
+int32_t tamyiz_inspect_ff_metadata(
+    const char* input_path,
+    char** out_format_name,
+    char** out_entries_tsv,
+    char** error_out
+);
+
+int32_t tamyiz_strip_ff_metadata(
+    const char* input_path,
+    const char* output_path,
+    char** error_out
+);
+
+// status: 0 = ok, 1 = truncated/decode warning, 2 = corrupt/unreadable
+int32_t tamyiz_check_media_health(
+    const char* input_path,
+    char** out_detected_format,
+    int32_t* out_width,
+    int32_t* out_height,
+    int64_t* out_duration_ms,
+    char** out_detail
+);
+
+int32_t tamyiz_compute_visual_dhash(
+    const char* input_path,
+    int32_t is_video,
+    int64_t seek_ms,
+    uint64_t* out_hash,
+    int32_t* out_src_width,
+    int32_t* out_src_height,
+    int64_t* out_duration_ms,
+    char** error_out
+);
+
 #ifdef __cplusplus
 }
 #endif

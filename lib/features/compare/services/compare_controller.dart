@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../platform/media_engine.dart';
+import '../../cover_editor/models/cover_editor_models.dart';
 import '../../cover_editor/services/cover_editor_controller.dart';
 import '../models/compare_models.dart';
 
@@ -56,6 +57,25 @@ class CompareController extends Notifier<CompareState> {
     } catch (e) {
       state = state.copyWith(
         errorMessage: AppStrings.compareVideoReadError(slot, e),
+      );
+    }
+  }
+
+  Future<void> loadPair(PickedMediaFile file1, PickedMediaFile file2) async {
+    if (state.isAnalyzing) return;
+    try {
+      final p1 = await _engine.probeVideoForCompare(file1);
+      final p2 = await _engine.probeVideoForCompare(file2);
+      state = state.copyWith(
+        video1: p1,
+        video2: p2,
+        clearReport: true,
+        clearError: true,
+        mobilePage: CompareMobilePage.setup,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: AppStrings.compareVideoReadError(1, e),
       );
     }
   }

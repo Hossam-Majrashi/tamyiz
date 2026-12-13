@@ -16,14 +16,7 @@ class HomeScreen extends StatelessWidget {
   final bool compact;
   final ValueChanged<AppRoute> onSelectRoute;
 
-  static const List<AppRoute> _toolRoutes = [
-    AppRoute.compare,
-    AppRoute.dualPlayer,
-    AppRoute.laqtat,
-    AppRoute.coverEditor,
-    AppRoute.deepSearch,
-    AppRoute.duplicates,
-  ];
+  static final List<AppRoute> _toolRoutes = AppRoute.toolRoutes;
 
   @override
   Widget build(BuildContext context) {
@@ -68,63 +61,47 @@ class HomeScreen extends StatelessWidget {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(40),
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1100),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                AppStrings.homeTitle,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.text,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                AppStrings.homeSubtitle,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: AppColors.mutedText,
-                ),
-              ),
-              const SizedBox(height: 24),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  final crossAxisCount = width >= 760
-                      ? 3
-                      : width >= 500
-                      ? 2
-                      : 1;
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _toolRoutes.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: crossAxisCount,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      mainAxisExtent: 236,
-                    ),
-                    itemBuilder: (context, index) {
-                      final route = _toolRoutes[index];
-                      return ToolCard(
-                        route: route,
-                        compact: false,
-                        onOpen: () => onSelectRoute(route),
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
+      padding: const EdgeInsets.all(36),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            AppStrings.homeTitle,
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              color: AppColors.text,
+            ),
           ),
-        ),
+          const SizedBox(height: 6),
+          Text(
+            AppStrings.homeSubtitle,
+            style: const TextStyle(
+              fontSize: 15,
+              color: AppColors.mutedText,
+            ),
+          ),
+          const SizedBox(height: 24),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _toolRoutes.length,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 340,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 16,
+              mainAxisExtent: 236,
+            ),
+            itemBuilder: (context, index) {
+              final route = _toolRoutes[index];
+              return ToolCard(
+                route: route,
+                compact: false,
+                onOpen: () => onSelectRoute(route),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

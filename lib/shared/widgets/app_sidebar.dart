@@ -18,6 +18,7 @@ class AppSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final toolRoutes = AppRoute.toolRoutes;
     return Container(
       width: 240,
       decoration: const BoxDecoration(
@@ -29,7 +30,7 @@ class AppSidebar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
             child: Text(
               AppStrings.appName,
               style: const TextStyle(
@@ -45,48 +46,30 @@ class AppSidebar extends StatelessWidget {
             onTap: () => onSelectRoute(AppRoute.home),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
             child: Text(
               AppStrings.navToolsSection,
               style: const TextStyle(fontSize: 12, color: AppColors.mutedText),
             ),
           ),
-          _SidebarItem(
-            route: AppRoute.compare,
-            selected: activeRoute == AppRoute.compare,
-            onTap: () => onSelectRoute(AppRoute.compare),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < toolRoutes.length; i++) ...[
+                    _SidebarItem(
+                      route: toolRoutes[i],
+                      selected: activeRoute == toolRoutes[i],
+                      onTap: () => onSelectRoute(toolRoutes[i]),
+                    ),
+                    if (i < toolRoutes.length - 1) const SizedBox(height: 3),
+                  ],
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 4),
-          _SidebarItem(
-            route: AppRoute.dualPlayer,
-            selected: activeRoute == AppRoute.dualPlayer,
-            onTap: () => onSelectRoute(AppRoute.dualPlayer),
-          ),
-          const SizedBox(height: 4),
-          _SidebarItem(
-            route: AppRoute.laqtat,
-            selected: activeRoute == AppRoute.laqtat,
-            onTap: () => onSelectRoute(AppRoute.laqtat),
-          ),
-          const SizedBox(height: 4),
-          _SidebarItem(
-            route: AppRoute.coverEditor,
-            selected: activeRoute == AppRoute.coverEditor,
-            onTap: () => onSelectRoute(AppRoute.coverEditor),
-          ),
-          const SizedBox(height: 4),
-          _SidebarItem(
-            route: AppRoute.deepSearch,
-            selected: activeRoute == AppRoute.deepSearch,
-            onTap: () => onSelectRoute(AppRoute.deepSearch),
-          ),
-          const SizedBox(height: 4),
-          _SidebarItem(
-            route: AppRoute.duplicates,
-            selected: activeRoute == AppRoute.duplicates,
-            onTap: () => onSelectRoute(AppRoute.duplicates),
-          ),
-          const Spacer(),
+          const SizedBox(height: 8),
           _SidebarItem(
             route: AppRoute.settings,
             selected: activeRoute == AppRoute.settings,

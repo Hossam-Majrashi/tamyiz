@@ -5,18 +5,34 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../features/batch_rename/models/batch_rename_models.dart';
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
 import '../features/deep_search/models/deep_search_models.dart';
 import '../features/dual_player/models/dual_player_models.dart';
 import '../features/duplicates/models/duplicates_models.dart';
+import '../features/folder_diff/models/folder_diff_models.dart';
+import '../features/image_compare/models/image_compare_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
+import '../features/lossless_trim/models/lossless_trim_models.dart';
+import '../features/media_health/models/media_health_models.dart';
+import '../features/metadata_cleaner/models/metadata_cleaner_models.dart';
+import '../features/space_analyzer/models/space_analyzer_models.dart';
+import '../features/visual_similarity/models/visual_similarity_models.dart';
+import '../src/rust/api/batch_rename.dart' as frb_rename;
 import '../src/rust/api/compare.dart' as frb_compare;
 import '../src/rust/api/cover_editor.dart' as frb;
 import '../src/rust/api/deep_search.dart' as frb_search;
 import '../src/rust/api/dual_player.dart' as frb_dual;
 import '../src/rust/api/duplicates.dart' as frb_dups;
+import '../src/rust/api/folder_diff.dart' as frb_diff;
+import '../src/rust/api/image_compare.dart' as frb_img_cmp;
 import '../src/rust/api/laqtat.dart' as frb_laqtat;
+import '../src/rust/api/lossless_trim.dart' as frb_trim;
+import '../src/rust/api/media_health.dart' as frb_health;
+import '../src/rust/api/metadata_cleaner.dart' as frb_meta;
+import '../src/rust/api/space_analyzer.dart' as frb_space;
+import '../src/rust/api/visual_similarity.dart' as frb_vsim;
 import '../src/rust/frb_generated.dart';
 import 'media_engine.dart';
 
@@ -45,12 +61,13 @@ class NativeMediaEngine implements MediaEngine {
       type: FileType.custom,
       allowedExtensions: extensions,
     );
-    if (file == null) {
-      return null;
-    }
+    if (file == null) return null;
+    return _platformFileToPickedMedia(file);
+  }
+
+  Future<PickedMediaFile> _platformFileToPickedMedia(PlatformFile file) async {
     var path = file.path;
     if (path == null || path.isEmpty) {
-      // Android SAF content:// URI without direct filesystem path: stream into app cache.
       final tmpDir = await getTemporaryDirectory();
       final safeName = file.name.replaceAll(RegExp(r'[^\w.\-]'), '_');
       final cachedFile = File(
@@ -67,10 +84,7 @@ class NativeMediaEngine implements MediaEngine {
       }
       path = cachedFile.path;
     }
-    return PickedMediaFile(
-      fileName: file.name,
-      filePath: path,
-    );
+    return PickedMediaFile(fileName: file.name, filePath: path);
   }
 
   @override
@@ -680,6 +694,430 @@ class NativeMediaEngine implements MediaEngine {
   Future<void> deleteDuplicateFile(String fullPath) async {
     await ensureInitialized();
     await frb_dups.deleteFileAtPath(path: fullPath);
+  }
+
+  @override
+  Future<PickedMediaFile?> pickAnyFileForMetadata() async {
+    final file = await FilePicker.pickFile(type: FileType.any);
+    if (file == null) return null;
+    return _platformFileToPickedMedia(file);
+  }
+
+  @override
+  Future<ImageCompareData> compareTwoImages({
+    required PickedImageFile imageA,
+    required PickedImageFile imageB,
+  }) async {
+    await ensureInitialized();
+    final tmpDir = await getTemporaryDirectory();
+    final ts = DateTime.now().microsecondsSinceEpoch;
+    final fa = File('${tmpDir.path}/tamyiz_cmp_a_$ts.img');
+    final fb = File('${tmpDir.path}/tamyiz_cmp_b_$ts.img');
+    await fa.writeAsBytes(imageA.bytes, flush: true);
+    await fb.writeAsBytes(imageB.bytes, flush: true);
+    try {
+      final r = await frb_img_cmp.compareTwoImages(
+        pathA: fa.path,
+        pathB: fb.path,
+      );
+      return ImageCompareData(
+        nameA: imageA.fileName,
+        nameB: imageB.fileName,
+        widthA: r.widthA,
+        heightA: r.heightA,
+        widthB: r.widthB,
+        heightB: r.heightB,
+        sizeABytes: r.sizeABytes,
+        sizeBBytes: r.sizeBBytes,
+        psnrDb: r.psnrDb,
+        ssimApprox: r.ssimApprox,
+        sharpnessA: r.sharpnessA,
+        sharpnessB: r.sharpnessB,
+        meanPixelDiff: r.meanPixelDiff,
+        pngA: r.pngA,
+        pngB: r.pngB,
+        heatmapPng: r.heatmapPng,
+        summary: r.summary,
+      );
+    } finally {
+      if (await fa.exists()) await fa.delete();
+      if (await fb.exists()) await fb.delete();
+    }
+  }
+
+  @override
+  Stream<LosslessTrimProgressEvent> startLosslessTrim({
+    required String jobId,
+    required PickedMediaFile video,
+    required int startMs,
+    required int endMs,
+  }) async* {
+    await ensureInitialized();
+    final inputPath = video.filePath;
+    if (inputPath == null || inputPath.isEmpty) {
+      throw ArgumentError('Valid video file path is required');
+    }
+    final tmpDir = await getTemporaryDirectory();
+    final ext = video.fileName.contains('.')
+        ? video.fileName.split('.').last
+        : 'mp4';
+    final baseName = video.fileName.contains('.')
+        ? video.fileName.substring(0, video.fileName.lastIndexOf('.'))
+        : video.fileName;
+    final outName = '${baseName}_trimmed.$ext';
+    final tmpOut =
+        '${tmpDir.path}/tamyiz_trim_${DateTime.now().microsecondsSinceEpoch}.$ext';
+
+    final stream = frb_trim.startLosslessTrim(
+      jobId: jobId,
+      inputPath: inputPath,
+      outputPath: tmpOut,
+      startMs: startMs,
+      endMs: endMs,
+    );
+
+    await for (final ev in stream) {
+      if (!ev.done || ev.error != null) {
+        yield LosslessTrimProgressEvent(
+          progress: ev.progress,
+          outputSizeBytes: ev.outputSizeBytes,
+          done: ev.done,
+          error: ev.error,
+        );
+        continue;
+      }
+      final tmpFile = File(tmpOut);
+      final bytes = await tmpFile.readAsBytes();
+      String? savedPath;
+      final parentDir = File(inputPath).parent;
+      final isDesktop =
+          Platform.isLinux || Platform.isMacOS || Platform.isWindows;
+      if (isDesktop && await _canWriteInDirectory(parentDir)) {
+        final target = File('${parentDir.path}/$outName');
+        await target.writeAsBytes(bytes, flush: true);
+        savedPath = target.path;
+        await tmpFile.delete();
+      } else {
+        await saveExportedBytes(suggestedFileName: outName, bytes: bytes);
+        savedPath = outName;
+        if (await tmpFile.exists()) await tmpFile.delete();
+      }
+      yield LosslessTrimProgressEvent(
+        progress: 1.0,
+        outputPath: savedPath,
+        outputBytes: bytes,
+        outputSizeBytes: bytes.length,
+        done: true,
+      );
+    }
+  }
+
+  @override
+  Future<MetadataInspectData> inspectFileMetadata(PickedMediaFile file) async {
+    await ensureInitialized();
+    final p = file.filePath;
+    if (p == null || p.isEmpty) {
+      throw ArgumentError('Valid file path required');
+    }
+    final res = await frb_meta.inspectFileMetadata(path: p);
+    return MetadataInspectData(
+      fileName: res.fileName,
+      formatName: res.formatName,
+      sizeBytes: res.sizeBytes,
+      sensitiveCount: res.sensitiveCount,
+      cleanSupported: res.cleanSupported,
+      tags: [
+        for (final t in res.tags)
+          MetadataTagEntry(
+            scope: t.scope,
+            key: t.key,
+            value: t.value,
+            isSensitive: t.isSensitive,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<MetadataCleanOutput> stripFileMetadata(PickedMediaFile file) async {
+    await ensureInitialized();
+    final inputPath = file.filePath;
+    if (inputPath == null || inputPath.isEmpty) {
+      throw ArgumentError('Valid file path required');
+    }
+    final tmpDir = await getTemporaryDirectory();
+    final ext = file.fileName.contains('.')
+        ? '.${file.fileName.split('.').last}'
+        : '';
+    final stem = file.fileName.contains('.')
+        ? file.fileName.substring(0, file.fileName.lastIndexOf('.'))
+        : file.fileName;
+    final cleanName = '${stem}_clean$ext';
+    final tmpOut =
+        '${tmpDir.path}/tamyiz_clean_${DateTime.now().microsecondsSinceEpoch}$ext';
+
+    await frb_meta.stripFileMetadata(inputPath: inputPath, outputPath: tmpOut);
+    final tmpFile = File(tmpOut);
+    final bytes = await tmpFile.readAsBytes();
+    final isDesktop =
+        Platform.isLinux || Platform.isMacOS || Platform.isWindows;
+    String? savedPath;
+    final parentDir = File(inputPath).parent;
+    if (isDesktop && await _canWriteInDirectory(parentDir)) {
+      final target = File('${parentDir.path}/$cleanName');
+      await target.writeAsBytes(bytes, flush: true);
+      savedPath = target.path;
+      await tmpFile.delete();
+    } else {
+      await saveExportedBytes(suggestedFileName: cleanName, bytes: bytes);
+      savedPath = cleanName;
+      if (await tmpFile.exists()) await tmpFile.delete();
+    }
+    return MetadataCleanOutput(
+      outputSizeBytes: bytes.length,
+      outputPath: savedPath,
+      outputBytes: bytes,
+    );
+  }
+
+  @override
+  Stream<MediaHealthProgressEvent> scanMediaHealthDirectory({
+    required String jobId,
+    required String rootDir,
+  }) async* {
+    await ensureInitialized();
+    final stream = frb_health.scanMediaHealthDirectory(
+      jobId: jobId,
+      rootDir: rootDir,
+    );
+    await for (final ev in stream) {
+      yield MediaHealthProgressEvent(
+        scannedFiles: ev.scannedFiles,
+        healthyCount: ev.healthyCount,
+        warningCount: ev.warningCount,
+        corruptCount: ev.corruptCount,
+        done: ev.done,
+        error: ev.error,
+        items: [
+          for (final item in ev.items)
+            MediaHealthItemModel(
+              name: item.name,
+              fullPath: item.fullPath,
+              parentDir: item.parentDir,
+              relativePath: item.relativePath,
+              detectedFormat: item.detectedFormat,
+              width: item.width,
+              height: item.height,
+              durationMs: item.durationMs,
+              status: MediaHealthStatus.fromInt(item.status),
+              detail: item.detail,
+            ),
+        ],
+      );
+    }
+  }
+
+  @override
+  Future<List<BatchRenamePreviewEntry>> previewBatchRename({
+    required String rootDir,
+    required BatchRenameRule rule,
+  }) async {
+    await ensureInitialized();
+    final list = await frb_rename.previewBatchRename(
+      rootDir: rootDir,
+      config: frb_rename.RenameRuleConfig(
+        findText: rule.findText,
+        replaceText: rule.replaceText,
+        prefix: rule.prefix,
+        suffix: rule.suffix,
+        pattern: rule.pattern,
+        startIndex: rule.startIndex,
+        arabicNormalizeMatch: rule.arabicNormalizeMatch,
+        lowercase: rule.lowercase,
+        replaceSpaces: rule.replaceSpaces,
+        recursive: rule.recursive,
+      ),
+    );
+    return [
+      for (final item in list)
+        BatchRenamePreviewEntry(
+          oldName: item.oldName,
+          newName: item.newName,
+          oldPath: item.oldPath,
+          newPath: item.newPath,
+          parentDir: item.parentDir,
+          resolutionTag: item.resolutionTag,
+          changed: item.changed,
+          collision: item.collision,
+        ),
+    ];
+  }
+
+  @override
+  Future<BatchRenameResult> applyBatchRename(
+    List<BatchRenamePreviewEntry> items,
+  ) async {
+    await ensureInitialized();
+    final res = await frb_rename.applyBatchRename(
+      items: [
+        for (final i in items)
+          frb_rename.RenamePreviewItem(
+            oldName: i.oldName,
+            newName: i.newName,
+            oldPath: i.oldPath,
+            newPath: i.newPath,
+            parentDir: i.parentDir,
+            resolutionTag: i.resolutionTag,
+            changed: i.changed,
+            collision: i.collision,
+          ),
+      ],
+    );
+    return BatchRenameResult(
+      renamedCount: res.renamedCount,
+      skippedCount: res.skippedCount,
+      errors: res.errors,
+      appliedPairs: res.appliedPairs,
+    );
+  }
+
+  @override
+  Future<int> undoBatchRename(List<String> appliedPairs) async {
+    await ensureInitialized();
+    return frb_rename.undoBatchRename(appliedPairs: appliedPairs);
+  }
+
+  @override
+  Stream<VisualSimilarityProgressEvent> scanVisualSimilarity({
+    required String jobId,
+    required String rootDir,
+    int maxHammingBits = 8,
+  }) async* {
+    await ensureInitialized();
+    final stream = frb_vsim.scanVisualSimilarity(
+      jobId: jobId,
+      rootDir: rootDir,
+      maxHammingBits: maxHammingBits,
+    );
+    await for (final ev in stream) {
+      yield VisualSimilarityProgressEvent(
+        scannedFiles: ev.scannedFiles,
+        hashedFiles: ev.hashedFiles,
+        done: ev.done,
+        error: ev.error,
+        groups: [
+          for (final g in ev.groups)
+            VisualSimilarGroupModel(
+              isVideo: g.isVideo,
+              similarityPct: g.similarityPct,
+              totalSizeBytes: g.totalSizeBytes,
+              items: [
+                for (final x in g.items)
+                  VisualSimilarEntryModel(
+                    name: x.name,
+                    fullPath: x.fullPath,
+                    parentDir: x.parentDir,
+                    relativePath: x.relativePath,
+                    isVideo: x.isVideo,
+                    width: x.width,
+                    height: x.height,
+                    sizeBytes: x.sizeBytes,
+                    durationMs: x.durationMs,
+                    dhashHex: x.dhashHex,
+                  ),
+              ],
+            ),
+        ],
+      );
+    }
+  }
+
+  @override
+  Stream<FolderDiffProgressEvent> compareTwoFolders({
+    required String jobId,
+    required String dirA,
+    required String dirB,
+  }) async* {
+    await ensureInitialized();
+    final stream = frb_diff.compareTwoFolders(
+      jobId: jobId,
+      dirA: dirA,
+      dirB: dirB,
+    );
+    await for (final ev in stream) {
+      yield FolderDiffProgressEvent(
+        scannedA: ev.scannedA,
+        scannedB: ev.scannedB,
+        onlyInACount: ev.onlyInACount,
+        onlyInBCount: ev.onlyInBCount,
+        differentCount: ev.differentCount,
+        identicalCount: ev.identicalCount,
+        movedCount: ev.movedCount,
+        done: ev.done,
+        error: ev.error,
+        entries: [
+          for (final e in ev.entries)
+            FolderDiffItemModel(
+              status: FolderDiffStatus.fromInt(e.status),
+              relativePath: e.relativePath,
+              otherRelativePath: e.otherRelativePath,
+              fullPathA: e.fullPathA,
+              parentDirA: e.parentDirA,
+              fullPathB: e.fullPathB,
+              parentDirB: e.parentDirB,
+              sizeA: e.sizeA,
+              sizeB: e.sizeB,
+            ),
+        ],
+      );
+    }
+  }
+
+  @override
+  Stream<SpaceAnalyzerProgressEvent> analyzeDirectorySpace({
+    required String jobId,
+    required String rootDir,
+  }) async* {
+    await ensureInitialized();
+    final stream = frb_space.analyzeDirectorySpace(
+      jobId: jobId,
+      rootDir: rootDir,
+    );
+    await for (final ev in stream) {
+      yield SpaceAnalyzerProgressEvent(
+        scannedFiles: ev.scannedFiles,
+        totalBytes: ev.totalBytes,
+        videoBytes: ev.videoBytes,
+        imageBytes: ev.imageBytes,
+        audioBytes: ev.audioBytes,
+        docBytes: ev.docBytes,
+        otherBytes: ev.otherBytes,
+        done: ev.done,
+        error: ev.error,
+        folders: [
+          for (final f in ev.folders)
+            SpaceFolderItemModel(
+              name: f.name,
+              fullPath: f.fullPath,
+              totalBytes: f.totalBytes,
+              fileCount: f.fileCount,
+              sharePct: f.sharePct,
+            ),
+        ],
+        largestFiles: [
+          for (final lf in ev.largestFiles)
+            SpaceFileItemModel(
+              name: lf.name,
+              fullPath: lf.fullPath,
+              parentDir: lf.parentDir,
+              relativePath: lf.relativePath,
+              category: SpaceCategory.fromInt(lf.category),
+              sizeBytes: lf.sizeBytes,
+              sharePct: lf.sharePct,
+            ),
+        ],
+      );
+    }
   }
 
   @override

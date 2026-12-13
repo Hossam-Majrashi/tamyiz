@@ -141,6 +141,50 @@ extern "C" {
     ) -> *const u8;
 
     pub fn tamyiz_deck_close(deck: *mut c_void);
+
+    pub fn tamyiz_lossless_trim(
+        input_path: *const c_char,
+        output_path: *const c_char,
+        start_ms: i64,
+        end_ms: i64,
+        cancel_flag: *const i32,
+        progress_cb: TamyizProgressCb,
+        userdata: *mut c_void,
+        error_out: *mut *mut c_char,
+    ) -> i32;
+
+    pub fn tamyiz_inspect_ff_metadata(
+        input_path: *const c_char,
+        out_format_name: *mut *mut c_char,
+        out_entries_tsv: *mut *mut c_char,
+        error_out: *mut *mut c_char,
+    ) -> i32;
+
+    pub fn tamyiz_strip_ff_metadata(
+        input_path: *const c_char,
+        output_path: *const c_char,
+        error_out: *mut *mut c_char,
+    ) -> i32;
+
+    pub fn tamyiz_check_media_health(
+        input_path: *const c_char,
+        out_detected_format: *mut *mut c_char,
+        out_width: *mut i32,
+        out_height: *mut i32,
+        out_duration_ms: *mut i64,
+        out_detail: *mut *mut c_char,
+    ) -> i32;
+
+    pub fn tamyiz_compute_visual_dhash(
+        input_path: *const c_char,
+        is_video: i32,
+        seek_ms: i64,
+        out_hash: *mut u64,
+        out_src_width: *mut i32,
+        out_src_height: *mut i32,
+        out_duration_ms: *mut i64,
+        error_out: *mut *mut c_char,
+    ) -> i32;
 }
 
 #[repr(C)]

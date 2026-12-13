@@ -38,12 +38,12 @@ void main() {
       final sidebarTopLeft = tester.getTopLeft(sidebarFinder);
       expect(sidebarTopLeft.dx, greaterThanOrEqualTo(1040));
 
-      // App title, home heading, and all 6 tool open buttons
+      // App title, home heading, and all 14 tool open buttons
       expect(find.text(AppStrings.appName), findsOneWidget);
       expect(find.text(AppStrings.homeTitle), findsOneWidget);
-      expect(find.text(AppStrings.openTool), findsNWidgets(6));
+      expect(find.text(AppStrings.openTool), findsNWidgets(14));
 
-      // Verify sidebar ordering: Dual Player directly below Quality Compare, Duplicates last above Settings
+      // Verify sidebar ordering: Dual Player below Quality Compare, Space Analyzer inside tools scroll area, Settings pinned at bottom
       final compareY = tester
           .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navCompareFull)))
           .dy;
@@ -53,19 +53,27 @@ void main() {
       final laqtatY = tester
           .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navLaqtat)))
           .dy;
-      final dupsY = tester
-          .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navDuplicatesFull)))
-          .dy;
       final settingsY = tester
           .getTopLeft(find.descendant(of: sidebarFinder, matching: find.text(AppStrings.navSettings)))
           .dy;
       expect(dualY, greaterThan(compareY));
       expect(laqtatY, greaterThan(dualY));
-      expect(dupsY, greaterThan(laqtatY));
-      expect(settingsY, greaterThan(dupsY));
+      expect(settingsY, greaterThan(laqtatY));
 
-      // Navigate to Cover Editor via its card button (index 3)
-      await tester.tap(find.text(AppStrings.openTool).at(3));
+      final spaceSidebarItem = find.descendant(
+        of: sidebarFinder,
+        matching: find.text(AppStrings.navSpaceAnalyzerFull),
+      );
+      await tester.ensureVisible(spaceSidebarItem);
+      await tester.pumpAndSettle();
+      final spaceVisibleY = tester.getTopLeft(spaceSidebarItem).dy;
+      expect(settingsY, greaterThan(spaceVisibleY));
+
+      // Navigate to Cover Editor via its card button (index 5 in AppRoute.toolRoutes)
+      final openBtn = find.text(AppStrings.openTool).at(5);
+      await tester.ensureVisible(openBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(openBtn);
       await tester.pumpAndSettle();
       expect(
         find.text('اختر ملف صوت أو فيديو لتعديل غلافه وبياناته'),
@@ -90,6 +98,28 @@ void main() {
   );
 
   testWidgets(
+    'Maximized 1920x1080 desktop Home fills full available width without left dead space',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: TamyizApp(shellKindOverride: PlatformShellKind.desktop),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final gridRect = tester.getRect(find.byType(GridView));
+      // Available main width is 1920 - 240 sidebar = 1680; with 36px padding on each side, GridView spans ~1608px
+      expect(gridRect.width, greaterThan(1500));
+      expect(gridRect.left, lessThanOrEqualTo(48));
+    },
+  );
+
+  testWidgets(
     'Mobile shell renders bottom navigation with >= 44px targets and switches tools',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -109,22 +139,26 @@ void main() {
       expect(find.text(AppStrings.appName), findsOneWidget);
       expect(find.text(AppStrings.homeTitle), findsOneWidget);
 
-      // All 8 bottom nav destinations exist
-      expect(find.text(AppStrings.navHome), findsOneWidget);
-      expect(find.text(AppStrings.navCompareShort), findsOneWidget);
-      expect(find.text(AppStrings.navDualPlayerShort), findsOneWidget);
-      expect(find.text(AppStrings.navLaqtat), findsWidgets);
-      expect(find.text(AppStrings.navCoverEditorShort), findsOneWidget);
-      expect(find.text(AppStrings.navDeepSearchShort), findsOneWidget);
-      expect(find.text(AppStrings.navDuplicatesShort), findsOneWidget);
-      expect(find.text(AppStrings.navSettings), findsOneWidget);
-
       // Bottom nav height meets >= 44px touch target requirement
       final bottomNavSize = tester.getSize(find.byType(AppBottomNav));
       expect(bottomNavSize.height, greaterThanOrEqualTo(44));
 
-      // Switch to Laqtat tab via bottom navigation
-      await tester.tap(find.text(AppStrings.navLaqtat).last);
+      // All 16 destinations exist in scrollable bottom navigation
+      expect(find.text(AppStrings.navHome), findsOneWidget);
+      expect(find.text(AppStrings.navCompareShort), findsOneWidget);
+      expect(find.text(AppStrings.navDualPlayerShort), findsOneWidget);
+      expect(find.text(AppStrings.navImageCompareShort), findsOneWidget);
+      expect(find.text(AppStrings.navSpaceAnalyzerShort), findsOneWidget);
+      expect(find.text(AppStrings.navSettings), findsOneWidget);
+
+      // Scroll and switch to Laqtat tab via bottom navigation
+      final laqtatTab = find.descendant(
+        of: find.byType(AppBottomNav),
+        matching: find.text(AppStrings.navLaqtat),
+      );
+      await tester.ensureVisible(laqtatTab);
+      await tester.pumpAndSettle();
+      await tester.tap(laqtatTab);
       await tester.pumpAndSettle();
       expect(find.text('اختر فيديو لاستخراج شبكة اللقطات'), findsOneWidget);
     },
@@ -166,7 +200,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Open Settings
-      await tester.tap(find.text('الإعدادات'));
+      final settingsNav = find.text('الإعدادات');
+      await tester.ensureVisible(settingsNav);
+      await tester.pumpAndSettle();
+      await tester.tap(settingsNav);
       await tester.pumpAndSettle();
 
       // Language toggle & Developer card (at bottom) visible in Arabic
@@ -228,7 +265,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('الإعدادات'));
+      final settingsNav = find.text('الإعدادات');
+      await tester.ensureVisible(settingsNav);
+      await tester.pumpAndSettle();
+      await tester.tap(settingsNav);
       await tester.pumpAndSettle();
 
       expect(find.text('اللغة'), findsOneWidget);

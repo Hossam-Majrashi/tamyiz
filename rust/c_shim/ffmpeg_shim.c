@@ -2064,3 +2064,645 @@ void tamyiz_deck_close(TamyizVideoDeck* d) {
     if (d->fmt) avformat_close_input(&d->fmt);
     free(d);
 }
+
+static void append_str_buf(char** buf, size_t* len, size_t* cap, const char* txt) {
+    if (!txt) return;
+    size_t tlen = strlen(txt);
+    if (*len + tlen + 1 > *cap) {
+        size_t ncap = (*cap == 0) ? 1024 : *cap * 2;
+        while (ncap < *len + tlen + 1) ncap *= 2;
+        char* nb = (char*)realloc(*buf, ncap);
+        if (!nb) return;
+        *buf = nb;
+        *cap = ncap;
+    }
+    memcpy(*buf + *len, txt, tlen);
+    *len += tlen;
+    (*buf)[*len] = '\0';
+}
+
+int32_t tamyiz_lossless_trim(
+    const char* input_path,
+    const char* output_path,
+    int64_t start_ms,
+    int64_t end_ms,
+    const volatile int32_t* cancel_flag,
+    TamyizProgressCb progress_cb,
+    void* userdata,
+    char** error_out
+) {
+    if (!input_path || !output_path) {
+        if (error_out) *error_out = dup_cstr("Missing input or output path");
+        return -1;
+    }
+    if (end_ms <= start_ms) {
+        if (error_out) *error_out = dup_cstr("End time must exceed start time");
+        return -1;
+    }
+
+    AVFormatContext* in_fmt = NULL;
+    AVFormatContext* out_fmt = NULL;
+    AVPacket* pkt = NULL;
+    int* stream_map = NULL;
+    int64_t* base_dts = NULL;
+    int64_t* base_pts = NULL;
+    int32_t rc = -1;
+    int trailer_needed = 0;
+
+    int ret = avformat_open_input(&in_fmt, input_path, NULL, NULL);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Open input failed");
+        goto cleanup;
+    }
+    if ((ret = avformat_find_stream_info(in_fmt, NULL)) < 0) {
+        if (error_out) *error_out = dup_err(ret, "Stream info failed");
+        goto cleanup;
+    }
+
+    ret = avformat_alloc_output_context2(&out_fmt, NULL, NULL, output_path);
+    if (ret < 0 || !out_fmt) {
+        if (error_out) *error_out = dup_err(ret < 0 ? ret : AVERROR(ENOMEM), "Alloc output failed");
+        goto cleanup;
+    }
+
+    unsigned int nb = in_fmt->nb_streams;
+    stream_map = (int*)malloc(sizeof(int) * nb);
+    base_dts = (int64_t*)malloc(sizeof(int64_t) * nb);
+    base_pts = (int64_t*)malloc(sizeof(int64_t) * nb);
+    if (!stream_map || !base_dts || !base_pts) {
+        if (error_out) *error_out = dup_cstr("Out of memory");
+        goto cleanup;
+    }
+
+    for (unsigned int i = 0; i < nb; i++) {
+        stream_map[i] = -1;
+        base_dts[i] = AV_NOPTS_VALUE;
+        base_pts[i] = AV_NOPTS_VALUE;
+        AVStream* in_st = in_fmt->streams[i];
+        enum AVMediaType mt = in_st->codecpar->codec_type;
+        if (mt != AVMEDIA_TYPE_VIDEO && mt != AVMEDIA_TYPE_AUDIO && mt != AVMEDIA_TYPE_SUBTITLE) {
+            continue;
+        }
+        AVStream* out_st = avformat_new_stream(out_fmt, NULL);
+        if (!out_st) continue;
+        if (avcodec_parameters_copy(out_st->codecpar, in_st->codecpar) < 0) continue;
+        out_st->codecpar->codec_tag = 0;
+        out_st->time_base = in_st->time_base;
+        stream_map[i] = out_st->index;
+    }
+
+    av_dict_copy(&out_fmt->metadata, in_fmt->metadata, 0);
+
+    if (!(out_fmt->oformat->flags & AVFMT_NOFILE)) {
+        ret = avio_open(&out_fmt->pb, output_path, AVIO_FLAG_WRITE);
+        if (ret < 0) {
+            if (error_out) *error_out = dup_err(ret, "Open output failed");
+            goto cleanup;
+        }
+    }
+
+    ret = avformat_write_header(out_fmt, NULL);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Write header failed");
+        goto cleanup;
+    }
+    trailer_needed = 1;
+
+    if (start_ms > 0) {
+        av_seek_frame(in_fmt, -1, start_ms * 1000, AVSEEK_FLAG_BACKWARD);
+    }
+
+    pkt = av_packet_alloc();
+    if (!pkt) {
+        if (error_out) *error_out = dup_cstr("Out of memory");
+        goto cleanup;
+    }
+
+    int64_t span_ms = end_ms - start_ms;
+    while (av_read_frame(in_fmt, pkt) >= 0) {
+        if (cancel_flag && *cancel_flag) {
+            if (error_out) *error_out = dup_cstr("Cancelled");
+            av_packet_unref(pkt);
+            goto cleanup;
+        }
+        int s_idx = pkt->stream_index;
+        if (s_idx < 0 || (unsigned int)s_idx >= nb || stream_map[s_idx] < 0) {
+            av_packet_unref(pkt);
+            continue;
+        }
+        AVStream* in_st = in_fmt->streams[s_idx];
+        AVStream* out_st = out_fmt->streams[stream_map[s_idx]];
+        int64_t raw_ts = (pkt->pts != AV_NOPTS_VALUE) ? pkt->pts : pkt->dts;
+        int64_t pts_ms = (raw_ts != AV_NOPTS_VALUE)
+            ? av_rescale_q(raw_ts, in_st->time_base, (AVRational){1, 1000})
+            : start_ms;
+
+        if (pts_ms > end_ms + 250) {
+            av_packet_unref(pkt);
+            break;
+        }
+
+        if (progress_cb && span_ms > 0 && pts_ms >= start_ms) {
+            double p = (double)(pts_ms - start_ms) / (double)span_ms;
+            if (p < 0.0) p = 0.0;
+            if (p > 0.99) p = 0.99;
+            progress_cb(p, userdata);
+        }
+
+        if (base_dts[s_idx] == AV_NOPTS_VALUE) {
+            int64_t start_tb = av_rescale_q(start_ms, (AVRational){1, 1000}, in_st->time_base);
+            base_dts[s_idx] = (pkt->dts != AV_NOPTS_VALUE && pkt->dts < start_tb) ? pkt->dts : start_tb;
+            base_pts[s_idx] = base_dts[s_idx];
+        }
+
+        if (pkt->pts != AV_NOPTS_VALUE) {
+            pkt->pts = pkt->pts - base_pts[s_idx];
+            if (pkt->pts < 0) pkt->pts = 0;
+        }
+        if (pkt->dts != AV_NOPTS_VALUE) {
+            pkt->dts = pkt->dts - base_dts[s_idx];
+            if (pkt->dts < 0) pkt->dts = 0;
+            if (pkt->pts != AV_NOPTS_VALUE && pkt->pts < pkt->dts) {
+                pkt->pts = pkt->dts;
+            }
+        }
+
+        av_packet_rescale_ts(pkt, in_st->time_base, out_st->time_base);
+        pkt->stream_index = stream_map[s_idx];
+        pkt->pos = -1;
+
+        ret = av_interleaved_write_frame(out_fmt, pkt);
+        av_packet_unref(pkt);
+        if (ret < 0) {
+            if (error_out) *error_out = dup_err(ret, "Write packet failed");
+            goto cleanup;
+        }
+    }
+
+    av_write_trailer(out_fmt);
+    trailer_needed = 0;
+    if (progress_cb) progress_cb(1.0, userdata);
+    rc = 0;
+
+cleanup:
+    if (pkt) av_packet_free(&pkt);
+    free(stream_map);
+    free(base_dts);
+    free(base_pts);
+    if (out_fmt) {
+        if (trailer_needed) {
+            av_write_trailer(out_fmt);
+        }
+        if (!(out_fmt->oformat->flags & AVFMT_NOFILE) && out_fmt->pb) {
+            avio_closep(&out_fmt->pb);
+        }
+        avformat_free_context(out_fmt);
+    }
+    if (in_fmt) avformat_close_input(&in_fmt);
+    return rc;
+}
+
+static void append_dict_entries(const char* scope, AVDictionary* dict, char** buf, size_t* len, size_t* cap) {
+    const AVDictionaryEntry* tag = NULL;
+    while ((tag = av_dict_get(dict, "", tag, AV_DICT_IGNORE_SUFFIX))) {
+        append_str_buf(buf, len, cap, scope);
+        append_str_buf(buf, len, cap, "\t");
+        for (const char* p = tag->key; p && *p; p++) {
+            char c[2] = { (*p == '\t' || *p == '\n' || *p == '\r') ? ' ' : *p, 0 };
+            append_str_buf(buf, len, cap, c);
+        }
+        append_str_buf(buf, len, cap, "\t");
+        for (const char* p = tag->value; p && *p; p++) {
+            char c[2] = { (*p == '\t' || *p == '\n' || *p == '\r') ? ' ' : *p, 0 };
+            append_str_buf(buf, len, cap, c);
+        }
+        append_str_buf(buf, len, cap, "\n");
+    }
+}
+
+int32_t tamyiz_inspect_ff_metadata(
+    const char* input_path,
+    char** out_format_name,
+    char** out_entries_tsv,
+    char** error_out
+) {
+    AVFormatContext* fmt = NULL;
+    char* tsv = NULL;
+    size_t len = 0, cap = 0;
+    int ret = avformat_open_input(&fmt, input_path, NULL, NULL);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Open failed");
+        return -1;
+    }
+    avformat_find_stream_info(fmt, NULL);
+    if (out_format_name) {
+        *out_format_name = dup_cstr(fmt->iformat ? fmt->iformat->name : "unknown");
+    }
+    append_dict_entries("Container", fmt->metadata, &tsv, &len, &cap);
+    for (unsigned int i = 0; i < fmt->nb_streams; i++) {
+        char sname[32];
+        snprintf(sname, sizeof(sname), "Stream#%u", i);
+        append_dict_entries(sname, fmt->streams[i]->metadata, &tsv, &len, &cap);
+    }
+    if (out_entries_tsv) {
+        *out_entries_tsv = tsv ? tsv : dup_cstr("");
+    } else {
+        free(tsv);
+    }
+    avformat_close_input(&fmt);
+    return 0;
+}
+
+int32_t tamyiz_strip_ff_metadata(
+    const char* input_path,
+    const char* output_path,
+    char** error_out
+) {
+    AVFormatContext* in_fmt = NULL;
+    AVFormatContext* out_fmt = NULL;
+    AVPacket* pkt = NULL;
+    int* stream_map = NULL;
+    int32_t rc = -1;
+    int trailer_needed = 0;
+
+    int ret = avformat_open_input(&in_fmt, input_path, NULL, NULL);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Open input failed");
+        goto cleanup;
+    }
+    if ((ret = avformat_find_stream_info(in_fmt, NULL)) < 0) {
+        if (error_out) *error_out = dup_err(ret, "Stream info failed");
+        goto cleanup;
+    }
+
+    ret = avformat_alloc_output_context2(&out_fmt, NULL, NULL, output_path);
+    if (ret < 0 || !out_fmt) {
+        if (error_out) *error_out = dup_err(ret < 0 ? ret : AVERROR(ENOMEM), "Alloc output failed");
+        goto cleanup;
+    }
+
+    unsigned int nb = in_fmt->nb_streams;
+    stream_map = (int*)malloc(sizeof(int) * nb);
+    if (!stream_map) goto cleanup;
+
+    for (unsigned int i = 0; i < nb; i++) {
+        stream_map[i] = -1;
+        AVStream* in_st = in_fmt->streams[i];
+        enum AVMediaType mt = in_st->codecpar->codec_type;
+        if (mt != AVMEDIA_TYPE_VIDEO && mt != AVMEDIA_TYPE_AUDIO && mt != AVMEDIA_TYPE_SUBTITLE) {
+            continue;
+        }
+        AVStream* out_st = avformat_new_stream(out_fmt, NULL);
+        if (!out_st) continue;
+        if (avcodec_parameters_copy(out_st->codecpar, in_st->codecpar) < 0) continue;
+        out_st->codecpar->codec_tag = 0;
+        out_st->metadata = NULL;
+        stream_map[i] = out_st->index;
+    }
+    out_fmt->metadata = NULL;
+
+    if (!(out_fmt->oformat->flags & AVFMT_NOFILE)) {
+        ret = avio_open(&out_fmt->pb, output_path, AVIO_FLAG_WRITE);
+        if (ret < 0) {
+            if (error_out) *error_out = dup_err(ret, "Open output failed");
+            goto cleanup;
+        }
+    }
+
+    AVDictionary* opt = NULL;
+    av_dict_set(&opt, "fflags", "+bitexact", 0);
+    ret = avformat_write_header(out_fmt, &opt);
+    av_dict_free(&opt);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Write header failed");
+        goto cleanup;
+    }
+    trailer_needed = 1;
+
+    pkt = av_packet_alloc();
+    if (!pkt) goto cleanup;
+
+    while (av_read_frame(in_fmt, pkt) >= 0) {
+        int s_idx = pkt->stream_index;
+        if (s_idx < 0 || (unsigned int)s_idx >= nb || stream_map[s_idx] < 0) {
+            av_packet_unref(pkt);
+            continue;
+        }
+        AVStream* in_st = in_fmt->streams[s_idx];
+        AVStream* out_st = out_fmt->streams[stream_map[s_idx]];
+        av_packet_rescale_ts(pkt, in_st->time_base, out_st->time_base);
+        pkt->stream_index = stream_map[s_idx];
+        pkt->pos = -1;
+        ret = av_interleaved_write_frame(out_fmt, pkt);
+        av_packet_unref(pkt);
+        if (ret < 0) {
+            if (error_out) *error_out = dup_err(ret, "Write packet failed");
+            goto cleanup;
+        }
+    }
+    av_write_trailer(out_fmt);
+    trailer_needed = 0;
+    rc = 0;
+
+cleanup:
+    if (pkt) av_packet_free(&pkt);
+    free(stream_map);
+    if (out_fmt) {
+        if (trailer_needed) av_write_trailer(out_fmt);
+        if (!(out_fmt->oformat->flags & AVFMT_NOFILE) && out_fmt->pb) {
+            avio_closep(&out_fmt->pb);
+        }
+        avformat_free_context(out_fmt);
+    }
+    if (in_fmt) avformat_close_input(&in_fmt);
+    return rc;
+}
+
+int32_t tamyiz_check_media_health(
+    const char* input_path,
+    char** out_detected_format,
+    int32_t* out_width,
+    int32_t* out_height,
+    int64_t* out_duration_ms,
+    char** out_detail
+) {
+    if (out_width) *out_width = 0;
+    if (out_height) *out_height = 0;
+    if (out_duration_ms) *out_duration_ms = 0;
+
+    AVFormatContext* fmt = NULL;
+    AVCodecContext* dec = NULL;
+    AVFrame* frame = NULL;
+    AVPacket* pkt = NULL;
+    int32_t status = 2;
+
+    int ret = avformat_open_input(&fmt, input_path, NULL, NULL);
+    if (ret < 0) {
+        if (out_detected_format) *out_detected_format = dup_cstr("unknown");
+        if (out_detail) *out_detail = dup_err(ret, "Cannot open media container");
+        return 2;
+    }
+
+    if (out_detected_format) {
+        *out_detected_format = dup_cstr(fmt->iformat ? fmt->iformat->name : "unknown");
+    }
+
+    ret = avformat_find_stream_info(fmt, NULL);
+    if (ret < 0 || fmt->nb_streams == 0) {
+        if (out_detail) *out_detail = dup_cstr("No valid media streams found");
+        goto cleanup;
+    }
+
+    if (fmt->duration != AV_NOPTS_VALUE && out_duration_ms) {
+        *out_duration_ms = fmt->duration / 1000;
+    }
+
+    int target_idx = -1;
+    for (unsigned int i = 0; i < fmt->nb_streams; i++) {
+        enum AVMediaType mt = fmt->streams[i]->codecpar->codec_type;
+        if (mt == AVMEDIA_TYPE_VIDEO && !(fmt->streams[i]->disposition & AV_DISPOSITION_ATTACHED_PIC)) {
+            target_idx = (int)i;
+            break;
+        }
+    }
+    if (target_idx < 0) {
+        for (unsigned int i = 0; i < fmt->nb_streams; i++) {
+            if (fmt->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_AUDIO) {
+                target_idx = (int)i;
+                break;
+            }
+        }
+    }
+    if (target_idx < 0) {
+        target_idx = 0;
+    }
+
+    AVStream* st = fmt->streams[target_idx];
+    if (st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
+        if (out_width) *out_width = st->codecpar->width;
+        if (out_height) *out_height = st->codecpar->height;
+    }
+
+    const AVCodec* codec = avcodec_find_decoder(st->codecpar->codec_id);
+    if (!codec) {
+        if (out_detail) *out_detail = dup_cstr("Unsupported or missing decoder");
+        status = 1;
+        goto cleanup;
+    }
+
+    dec = avcodec_alloc_context3(codec);
+    if (!dec || avcodec_parameters_to_context(dec, st->codecpar) < 0 || avcodec_open2(dec, codec, NULL) < 0) {
+        if (out_detail) *out_detail = dup_cstr("Decoder initialization failed");
+        status = 2;
+        goto cleanup;
+    }
+
+    frame = av_frame_alloc();
+    pkt = av_packet_alloc();
+    if (!frame || !pkt) goto cleanup;
+
+    int decoded = 0;
+    int read_errs = 0;
+    int reads = 0;
+    while (reads < 48 && !decoded) {
+        int r = av_read_frame(fmt, pkt);
+        if (r < 0) break;
+        reads++;
+        if (pkt->stream_index == target_idx) {
+            if (avcodec_send_packet(dec, pkt) >= 0) {
+                if (avcodec_receive_frame(dec, frame) >= 0) {
+                    decoded = 1;
+                    av_frame_unref(frame);
+                }
+            } else {
+                read_errs++;
+            }
+        }
+        av_packet_unref(pkt);
+    }
+
+    if (!decoded) {
+        avcodec_send_packet(dec, NULL);
+        if (avcodec_receive_frame(dec, frame) >= 0) {
+            decoded = 1;
+            av_frame_unref(frame);
+        }
+    }
+
+    if (!decoded) {
+        if (out_detail) *out_detail = dup_cstr("Failed to decode any valid media frame");
+        status = 2;
+        goto cleanup;
+    }
+
+    if (fmt->duration != AV_NOPTS_VALUE && fmt->duration > 2000000LL) {
+        int64_t tail_us = (fmt->duration * 85) / 100;
+        if (av_seek_frame(fmt, -1, tail_us, AVSEEK_FLAG_BACKWARD) < 0) {
+            if (out_detail) *out_detail = dup_cstr("Seek near end failed — possible truncated file");
+            status = 1;
+            goto cleanup;
+        }
+        avcodec_flush_buffers(dec);
+        int tail_ok = 0;
+        for (int i = 0; i < 24 && !tail_ok; i++) {
+            int r = av_read_frame(fmt, pkt);
+            if (r < 0) break;
+            if (pkt->stream_index == target_idx) {
+                tail_ok = 1;
+            }
+            av_packet_unref(pkt);
+        }
+        if (!tail_ok) {
+            if (out_detail) *out_detail = dup_cstr("Truncated tail packets near end of file");
+            status = 1;
+            goto cleanup;
+        }
+    }
+
+    if (read_errs > 3) {
+        if (out_detail) *out_detail = dup_cstr("Packet decode errors detected");
+        status = 1;
+        goto cleanup;
+    }
+
+    if (out_detail) *out_detail = dup_cstr("OK");
+    status = 0;
+
+cleanup:
+    if (pkt) av_packet_free(&pkt);
+    if (frame) av_frame_free(&frame);
+    if (dec) avcodec_free_context(&dec);
+    if (fmt) avformat_close_input(&fmt);
+    return status;
+}
+
+int32_t tamyiz_compute_visual_dhash(
+    const char* input_path,
+    int32_t is_video,
+    int64_t seek_ms,
+    uint64_t* out_hash,
+    int32_t* out_src_width,
+    int32_t* out_src_height,
+    int64_t* out_duration_ms,
+    char** error_out
+) {
+    if (out_hash) *out_hash = 0;
+    if (out_src_width) *out_src_width = 0;
+    if (out_src_height) *out_src_height = 0;
+    if (out_duration_ms) *out_duration_ms = 0;
+
+    AVFormatContext* fmt = NULL;
+    AVCodecContext* dec = NULL;
+    AVFrame* frame = NULL;
+    AVPacket* pkt = NULL;
+    struct SwsContext* sws = NULL;
+    int32_t rc = -1;
+
+    int ret = avformat_open_input(&fmt, input_path, NULL, NULL);
+    if (ret < 0) {
+        if (error_out) *error_out = dup_err(ret, "Open failed");
+        goto cleanup;
+    }
+    if ((ret = avformat_find_stream_info(fmt, NULL)) < 0) {
+        if (error_out) *error_out = dup_err(ret, "Stream info failed");
+        goto cleanup;
+    }
+    if (fmt->duration != AV_NOPTS_VALUE && out_duration_ms) {
+        *out_duration_ms = fmt->duration / 1000;
+    }
+
+    int vidx = -1;
+    for (unsigned int i = 0; i < fmt->nb_streams; i++) {
+        if (fmt->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
+            vidx = (int)i;
+            break;
+        }
+    }
+    if (vidx < 0) {
+        if (error_out) *error_out = dup_cstr("No video/image stream");
+        goto cleanup;
+    }
+
+    AVStream* st = fmt->streams[vidx];
+    const AVCodec* codec = avcodec_find_decoder(st->codecpar->codec_id);
+    if (!codec) {
+        if (error_out) *error_out = dup_cstr("No decoder");
+        goto cleanup;
+    }
+    dec = avcodec_alloc_context3(codec);
+    if (!dec || avcodec_parameters_to_context(dec, st->codecpar) < 0 || avcodec_open2(dec, codec, NULL) < 0) {
+        if (error_out) *error_out = dup_cstr("Decoder init failed");
+        goto cleanup;
+    }
+
+    if (is_video && fmt->duration != AV_NOPTS_VALUE && fmt->duration > 1000000LL) {
+        int64_t target_us = seek_ms > 0 ? seek_ms * 1000 : fmt->duration / 4;
+        if (target_us < fmt->duration) {
+            av_seek_frame(fmt, -1, target_us, AVSEEK_FLAG_BACKWARD);
+            avcodec_flush_buffers(dec);
+        }
+    }
+
+    frame = av_frame_alloc();
+    pkt = av_packet_alloc();
+    if (!frame || !pkt) goto cleanup;
+
+    int got = 0;
+    while (!got && av_read_frame(fmt, pkt) >= 0) {
+        if (pkt->stream_index == vidx) {
+            if (avcodec_send_packet(dec, pkt) >= 0) {
+                if (avcodec_receive_frame(dec, frame) >= 0) {
+                    got = 1;
+                }
+            }
+        }
+        av_packet_unref(pkt);
+    }
+    if (!got) {
+        avcodec_send_packet(dec, NULL);
+        if (avcodec_receive_frame(dec, frame) >= 0) got = 1;
+    }
+    if (!got) {
+        if (error_out) *error_out = dup_cstr("No frame decoded");
+        goto cleanup;
+    }
+
+    if (out_src_width) *out_src_width = frame->width;
+    if (out_src_height) *out_src_height = frame->height;
+
+    sws = sws_getContext(
+        frame->width, frame->height, (enum AVPixelFormat)frame->format,
+        9, 8, AV_PIX_FMT_GRAY8,
+        SWS_BILINEAR, NULL, NULL, NULL
+    );
+    if (!sws) {
+        if (error_out) *error_out = dup_cstr("sws_getContext failed");
+        goto cleanup;
+    }
+
+    uint8_t gray[8 * 16];
+    uint8_t* dst_data[4] = { gray, NULL, NULL, NULL };
+    int dst_linesize[4] = { 16, 0, 0, 0 };
+    sws_scale(sws, (const uint8_t* const*)frame->data, frame->linesize, 0, frame->height, dst_data, dst_linesize);
+
+    uint64_t hash = 0;
+    for (int y = 0; y < 8; y++) {
+        for (int x = 0; x < 8; x++) {
+            uint8_t left = gray[y * 16 + x];
+            uint8_t right = gray[y * 16 + x + 1];
+            if (left > right) {
+                hash |= (1ULL << (y * 8 + x));
+            }
+        }
+    }
+    if (out_hash) *out_hash = hash;
+    rc = 0;
+
+cleanup:
+    if (sws) sws_freeContext(sws);
+    if (pkt) av_packet_free(&pkt);
+    if (frame) av_frame_free(&frame);
+    if (dec) avcodec_free_context(&dec);
+    if (fmt) avformat_close_input(&fmt);
+    return rc;
+}

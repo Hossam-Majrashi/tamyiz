@@ -569,6 +569,50 @@ async function handleSampleCompare({ id, fileName, bytes, timestampsMs, previewM
   }
 }
 
+async function handleLosslessTrim(msg) {
+  const { id, fileName, fileBytes, startMs, endMs } = msg;
+  const ffmpeg = await ensureCore();
+  const ext = (fileName.includes('.') ? fileName.split('.').pop() : 'mp4').toLowerCase();
+  const inPath = `trim_in_${id}.${ext}`;
+  const outPath = `trim_out_${id}.${ext}`;
+  currentJobId = id;
+  try {
+    ffmpeg.FS.writeFile(inPath, new Uint8Array(fileBytes));
+    const startSec = (Math.max(0, startMs) / 1000).toFixed(3);
+    const durSec = (Math.max(100, endMs - startMs) / 1000).toFixed(3);
+    activeProgressCb = (p) => self.postMessage({ type: 'progress', id, progress: p });
+    ffmpeg.exec('-y', '-ss', startSec, '-i', inPath, '-t', durSec, '-c', 'copy', outPath);
+    const out = ffmpeg.FS.readFile(outPath);
+    const buf = out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
+    self.postMessage({ type: 'result', id, data: { bytes: buf } }, [buf]);
+  } finally {
+    activeProgressCb = null;
+    currentJobId = null;
+    safeUnlink(ffmpeg.FS, inPath);
+    safeUnlink(ffmpeg.FS, outPath);
+  }
+}
+
+async function handleStripMetadata(msg) {
+  const { id, fileName, fileBytes } = msg;
+  const ffmpeg = await ensureCore();
+  const ext = (fileName.includes('.') ? fileName.split('.').pop() : 'mp4').toLowerCase();
+  const inPath = `meta_in_${id}.${ext}`;
+  const outPath = `meta_out_${id}.${ext}`;
+  currentJobId = id;
+  try {
+    ffmpeg.FS.writeFile(inPath, new Uint8Array(fileBytes));
+    ffmpeg.exec('-y', '-i', inPath, '-map_metadata', '-1', '-c', 'copy', outPath);
+    const out = ffmpeg.FS.readFile(outPath);
+    const buf = out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
+    self.postMessage({ type: 'result', id, data: { bytes: buf } }, [buf]);
+  } finally {
+    currentJobId = null;
+    safeUnlink(ffmpeg.FS, inPath);
+    safeUnlink(ffmpeg.FS, outPath);
+  }
+}
+
 self.onmessage = async (event) => {
   const msg = event.data;
   if (!msg || !msg.type) return;
@@ -594,6 +638,10 @@ self.onmessage = async (event) => {
       await handleProbeCompareVideo(msg);
     } else if (msg.type === 'sampleCompare') {
       await handleSampleCompare(msg);
+    } else if (msg.type === 'losslessTrim') {
+      await handleLosslessTrim(msg);
+    } else if (msg.type === 'stripMetadata') {
+      await handleStripMetadata(msg);
     }
   } catch (err) {
     self.postMessage({

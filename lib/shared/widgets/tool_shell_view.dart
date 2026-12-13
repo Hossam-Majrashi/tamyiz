@@ -26,7 +26,7 @@ class ToolShellView extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 880),
+          constraints: const BoxConstraints(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

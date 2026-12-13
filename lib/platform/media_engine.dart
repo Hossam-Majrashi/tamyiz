@@ -1,11 +1,19 @@
 import 'dart:typed_data';
 
+import '../features/batch_rename/models/batch_rename_models.dart';
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
 import '../features/deep_search/models/deep_search_models.dart';
 import '../features/dual_player/models/dual_player_models.dart';
 import '../features/duplicates/models/duplicates_models.dart';
+import '../features/folder_diff/models/folder_diff_models.dart';
+import '../features/image_compare/models/image_compare_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
+import '../features/lossless_trim/models/lossless_trim_models.dart';
+import '../features/media_health/models/media_health_models.dart';
+import '../features/metadata_cleaner/models/metadata_cleaner_models.dart';
+import '../features/space_analyzer/models/space_analyzer_models.dart';
+import '../features/visual_similarity/models/visual_similarity_models.dart';
 import 'media_engine_stub.dart'
     if (dart.library.io) 'media_engine_native.dart'
     if (dart.library.js_interop) 'media_engine_web.dart';
@@ -130,6 +138,57 @@ abstract class MediaEngine {
   });
 
   Future<void> deleteDuplicateFile(String fullPath);
+
+  Future<PickedMediaFile?> pickAnyFileForMetadata();
+
+  Future<ImageCompareData> compareTwoImages({
+    required PickedImageFile imageA,
+    required PickedImageFile imageB,
+  });
+
+  Stream<LosslessTrimProgressEvent> startLosslessTrim({
+    required String jobId,
+    required PickedMediaFile video,
+    required int startMs,
+    required int endMs,
+  });
+
+  Future<MetadataInspectData> inspectFileMetadata(PickedMediaFile file);
+
+  Future<MetadataCleanOutput> stripFileMetadata(PickedMediaFile file);
+
+  Stream<MediaHealthProgressEvent> scanMediaHealthDirectory({
+    required String jobId,
+    required String rootDir,
+  });
+
+  Future<List<BatchRenamePreviewEntry>> previewBatchRename({
+    required String rootDir,
+    required BatchRenameRule rule,
+  });
+
+  Future<BatchRenameResult> applyBatchRename(
+    List<BatchRenamePreviewEntry> items,
+  );
+
+  Future<int> undoBatchRename(List<String> appliedPairs);
+
+  Stream<VisualSimilarityProgressEvent> scanVisualSimilarity({
+    required String jobId,
+    required String rootDir,
+    int maxHammingBits = 8,
+  });
+
+  Stream<FolderDiffProgressEvent> compareTwoFolders({
+    required String jobId,
+    required String dirA,
+    required String dirB,
+  });
+
+  Stream<SpaceAnalyzerProgressEvent> analyzeDirectorySpace({
+    required String jobId,
+    required String rootDir,
+  });
 
   Future<void> cancelJob(String jobId);
 }

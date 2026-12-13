@@ -3,12 +3,20 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/batch_rename.dart';
 import 'api/compare.dart';
 import 'api/cover_editor.dart';
 import 'api/deep_search.dart';
 import 'api/dual_player.dart';
 import 'api/duplicates.dart';
+import 'api/folder_diff.dart';
+import 'api/image_compare.dart';
 import 'api/laqtat.dart';
+import 'api/lossless_trim.dart';
+import 'api/media_health.dart';
+import 'api/metadata_cleaner.dart';
+import 'api/space_analyzer.dart';
+import 'api/visual_similarity.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -46,11 +54,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_StreamSink_duplicate_scan_progress_Sse(dynamic raw);
 
   @protected
+  RustStreamSink<FolderDiffProgress>
+  dco_decode_StreamSink_folder_diff_progress_Sse(dynamic raw);
+
+  @protected
   RustStreamSink<LaqtatExtractProgress>
   dco_decode_StreamSink_laqtat_extract_progress_Sse(dynamic raw);
 
   @protected
+  RustStreamSink<LosslessTrimProgress>
+  dco_decode_StreamSink_lossless_trim_progress_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<MediaHealthProgress>
+  dco_decode_StreamSink_media_health_progress_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<SpaceAnalyzerProgress>
+  dco_decode_StreamSink_space_analyzer_progress_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<VisualSimilarityProgress>
+  dco_decode_StreamSink_visual_similarity_progress_Sse(dynamic raw);
+
+  @protected
   String dco_decode_String(dynamic raw);
+
+  @protected
+  BatchRenameApplyResult dco_decode_batch_rename_apply_result(dynamic raw);
 
   @protected
   bool dco_decode_bool(dynamic raw);
@@ -62,6 +93,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LaqtatExtractResult dco_decode_box_autoadd_laqtat_extract_result(dynamic raw);
+
+  @protected
+  RenameRuleConfig dco_decode_box_autoadd_rename_rule_config(dynamic raw);
 
   @protected
   CompareAnalysisProgress dco_decode_compare_analysis_progress(dynamic raw);
@@ -109,10 +143,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double dco_decode_f_64(dynamic raw);
 
   @protected
+  FolderDiffEntry dco_decode_folder_diff_entry(dynamic raw);
+
+  @protected
+  FolderDiffProgress dco_decode_folder_diff_progress(dynamic raw);
+
+  @protected
   int dco_decode_i_32(dynamic raw);
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
+  ImageCompareResult dco_decode_image_compare_result(dynamic raw);
 
   @protected
   ImagePayload dco_decode_image_payload(dynamic raw);
@@ -145,10 +188,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<DuplicateItemData> dco_decode_list_duplicate_item_data(dynamic raw);
 
   @protected
+  List<FolderDiffEntry> dco_decode_list_folder_diff_entry(dynamic raw);
+
+  @protected
   List<LaqtatFrameData> dco_decode_list_laqtat_frame_data(dynamic raw);
 
   @protected
   List<LaqtatTileInput> dco_decode_list_laqtat_tile_input(dynamic raw);
+
+  @protected
+  List<MediaHealthItem> dco_decode_list_media_health_item(dynamic raw);
+
+  @protected
+  List<MetadataTagItem> dco_decode_list_metadata_tag_item(dynamic raw);
 
   @protected
   Int64List dco_decode_list_prim_i_64_strict(dynamic raw);
@@ -160,7 +212,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<RenamePreviewItem> dco_decode_list_rename_preview_item(dynamic raw);
+
+  @protected
+  List<SpaceFileEntry> dco_decode_list_space_file_entry(dynamic raw);
+
+  @protected
+  List<SpaceFolderEntry> dco_decode_list_space_folder_entry(dynamic raw);
+
+  @protected
+  List<VisualSimilarGroup> dco_decode_list_visual_similar_group(dynamic raw);
+
+  @protected
+  List<VisualSimilarItem> dco_decode_list_visual_similar_item(dynamic raw);
+
+  @protected
+  LosslessTrimProgress dco_decode_lossless_trim_progress(dynamic raw);
+
+  @protected
   MediaCoverInfo dco_decode_media_cover_info(dynamic raw);
+
+  @protected
+  MediaHealthItem dco_decode_media_health_item(dynamic raw);
+
+  @protected
+  MediaHealthProgress dco_decode_media_health_progress(dynamic raw);
+
+  @protected
+  MetadataInspectResult dco_decode_metadata_inspect_result(dynamic raw);
+
+  @protected
+  MetadataTagItem dco_decode_metadata_tag_item(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
@@ -179,10 +261,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  RenamePreviewItem dco_decode_rename_preview_item(dynamic raw);
+
+  @protected
+  RenameRuleConfig dco_decode_rename_rule_config(dynamic raw);
+
+  @protected
+  SpaceAnalyzerProgress dco_decode_space_analyzer_progress(dynamic raw);
+
+  @protected
+  SpaceFileEntry dco_decode_space_file_entry(dynamic raw);
+
+  @protected
+  SpaceFolderEntry dco_decode_space_folder_entry(dynamic raw);
+
+  @protected
   int dco_decode_u_8(dynamic raw);
 
   @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  VisualSimilarGroup dco_decode_visual_similar_group(dynamic raw);
+
+  @protected
+  VisualSimilarItem dco_decode_visual_similar_item(dynamic raw);
+
+  @protected
+  VisualSimilarityProgress dco_decode_visual_similarity_progress(dynamic raw);
 
   @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
@@ -208,13 +314,44 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<FolderDiffProgress>
+  sse_decode_StreamSink_folder_diff_progress_Sse(SseDeserializer deserializer);
+
+  @protected
   RustStreamSink<LaqtatExtractProgress>
   sse_decode_StreamSink_laqtat_extract_progress_Sse(
     SseDeserializer deserializer,
   );
 
   @protected
+  RustStreamSink<LosslessTrimProgress>
+  sse_decode_StreamSink_lossless_trim_progress_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<MediaHealthProgress>
+  sse_decode_StreamSink_media_health_progress_Sse(SseDeserializer deserializer);
+
+  @protected
+  RustStreamSink<SpaceAnalyzerProgress>
+  sse_decode_StreamSink_space_analyzer_progress_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<VisualSimilarityProgress>
+  sse_decode_StreamSink_visual_similarity_progress_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
+
+  @protected
+  BatchRenameApplyResult sse_decode_batch_rename_apply_result(
+    SseDeserializer deserializer,
+  );
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
@@ -226,6 +363,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LaqtatExtractResult sse_decode_box_autoadd_laqtat_extract_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RenameRuleConfig sse_decode_box_autoadd_rename_rule_config(
     SseDeserializer deserializer,
   );
 
@@ -297,10 +439,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
+  FolderDiffEntry sse_decode_folder_diff_entry(SseDeserializer deserializer);
+
+  @protected
+  FolderDiffProgress sse_decode_folder_diff_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  ImageCompareResult sse_decode_image_compare_result(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ImagePayload sse_decode_image_payload(SseDeserializer deserializer);
@@ -345,12 +500,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<FolderDiffEntry> sse_decode_list_folder_diff_entry(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<LaqtatFrameData> sse_decode_list_laqtat_frame_data(
     SseDeserializer deserializer,
   );
 
   @protected
   List<LaqtatTileInput> sse_decode_list_laqtat_tile_input(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MediaHealthItem> sse_decode_list_media_health_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MetadataTagItem> sse_decode_list_metadata_tag_item(
     SseDeserializer deserializer,
   );
 
@@ -364,7 +534,53 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<RenamePreviewItem> sse_decode_list_rename_preview_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SpaceFileEntry> sse_decode_list_space_file_entry(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SpaceFolderEntry> sse_decode_list_space_folder_entry(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<VisualSimilarGroup> sse_decode_list_visual_similar_group(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<VisualSimilarItem> sse_decode_list_visual_similar_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LosslessTrimProgress sse_decode_lossless_trim_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MediaCoverInfo sse_decode_media_cover_info(SseDeserializer deserializer);
+
+  @protected
+  MediaHealthItem sse_decode_media_health_item(SseDeserializer deserializer);
+
+  @protected
+  MediaHealthProgress sse_decode_media_health_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MetadataInspectResult sse_decode_metadata_inspect_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MetadataTagItem sse_decode_metadata_tag_item(SseDeserializer deserializer);
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
@@ -383,10 +599,44 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  RenamePreviewItem sse_decode_rename_preview_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RenameRuleConfig sse_decode_rename_rule_config(SseDeserializer deserializer);
+
+  @protected
+  SpaceAnalyzerProgress sse_decode_space_analyzer_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SpaceFileEntry sse_decode_space_file_entry(SseDeserializer deserializer);
+
+  @protected
+  SpaceFolderEntry sse_decode_space_folder_entry(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_8(SseDeserializer deserializer);
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
+
+  @protected
+  VisualSimilarGroup sse_decode_visual_similar_group(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  VisualSimilarItem sse_decode_visual_similar_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  VisualSimilarityProgress sse_decode_visual_similarity_progress(
+    SseDeserializer deserializer,
+  );
 
   @protected
   void sse_encode_AnyhowException(
@@ -419,13 +669,49 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_folder_diff_progress_Sse(
+    RustStreamSink<FolderDiffProgress> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_laqtat_extract_progress_Sse(
     RustStreamSink<LaqtatExtractProgress> self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_StreamSink_lossless_trim_progress_Sse(
+    RustStreamSink<LosslessTrimProgress> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_media_health_progress_Sse(
+    RustStreamSink<MediaHealthProgress> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_space_analyzer_progress_Sse(
+    RustStreamSink<SpaceAnalyzerProgress> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_visual_similarity_progress_Sse(
+    RustStreamSink<VisualSimilarityProgress> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_batch_rename_apply_result(
+    BatchRenameApplyResult self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
@@ -439,6 +725,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_laqtat_extract_result(
     LaqtatExtractResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_rename_rule_config(
+    RenameRuleConfig self,
     SseSerializer serializer,
   );
 
@@ -530,10 +822,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
+  void sse_encode_folder_diff_entry(
+    FolderDiffEntry self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_folder_diff_progress(
+    FolderDiffProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_image_compare_result(
+    ImageCompareResult self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_image_payload(ImagePayload self, SseSerializer serializer);
@@ -590,6 +900,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_folder_diff_entry(
+    List<FolderDiffEntry> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_laqtat_frame_data(
     List<LaqtatFrameData> self,
     SseSerializer serializer,
@@ -598,6 +914,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_laqtat_tile_input(
     List<LaqtatTileInput> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_media_health_item(
+    List<MediaHealthItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_metadata_tag_item(
+    List<MetadataTagItem> self,
     SseSerializer serializer,
   );
 
@@ -617,8 +945,68 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_rename_preview_item(
+    List<RenamePreviewItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_space_file_entry(
+    List<SpaceFileEntry> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_space_folder_entry(
+    List<SpaceFolderEntry> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_visual_similar_group(
+    List<VisualSimilarGroup> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_visual_similar_item(
+    List<VisualSimilarItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_lossless_trim_progress(
+    LosslessTrimProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_media_cover_info(
     MediaCoverInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_media_health_item(
+    MediaHealthItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_media_health_progress(
+    MediaHealthProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_metadata_inspect_result(
+    MetadataInspectResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_metadata_tag_item(
+    MetadataTagItem self,
     SseSerializer serializer,
   );
 
@@ -644,10 +1032,58 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_rename_preview_item(
+    RenamePreviewItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_rename_rule_config(
+    RenameRuleConfig self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_space_analyzer_progress(
+    SpaceAnalyzerProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_space_file_entry(
+    SpaceFileEntry self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_space_folder_entry(
+    SpaceFolderEntry self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_u_8(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_visual_similar_group(
+    VisualSimilarGroup self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_visual_similar_item(
+    VisualSimilarItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_visual_similarity_progress(
+    VisualSimilarityProgress self,
+    SseSerializer serializer,
+  );
 }
 
 // Section: wire_class

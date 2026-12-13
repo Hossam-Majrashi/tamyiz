@@ -57,16 +57,40 @@ abstract final class AppStrings {
   static String get navDualPlayerFull =>
       isEnglish ? 'Dual Player' : 'تشغيل فيديوهين';
   static String get navDualPlayerShort => isEnglish ? 'Dual' : 'فيديوهين';
+  static String get navImageCompareFull =>
+      isEnglish ? 'Image Compare' : 'مقارنة صورتين';
+  static String get navImageCompareShort => isEnglish ? 'Images' : 'صورتين';
   static String get navLaqtat => isEnglish ? 'Laqtat' : 'لقطات';
+  static String get navLosslessTrimFull =>
+      isEnglish ? 'Lossless Trim' : 'قص سريع';
+  static String get navLosslessTrimShort => isEnglish ? 'Trim' : 'قص سريع';
   static String get navCoverEditorFull =>
       isEnglish ? 'Cover Editor' : 'محرر الأغلفة';
   static String get navCoverEditorShort => isEnglish ? 'Covers' : 'الأغلفة';
+  static String get navMetadataCleanerFull =>
+      isEnglish ? 'Privacy Metadata' : 'بيانات الخصوصية';
+  static String get navMetadataCleanerShort => isEnglish ? 'Privacy' : 'الخصوصية';
+  static String get navMediaHealthFull =>
+      isEnglish ? 'Media Health' : 'سلامة الوسائط';
+  static String get navMediaHealthShort => isEnglish ? 'Health' : 'السلامة';
   static String get navDeepSearchFull =>
       isEnglish ? 'Deep Search' : 'البحث الشامل';
   static String get navDeepSearchShort => isEnglish ? 'Search' : 'البحث';
+  static String get navBatchRenameFull =>
+      isEnglish ? 'Smart Rename' : 'تسمية ذكية';
+  static String get navBatchRenameShort => isEnglish ? 'Rename' : 'التسمية';
   static String get navDuplicatesFull =>
       isEnglish ? 'Duplicates' : 'كشف التكرار';
   static String get navDuplicatesShort => isEnglish ? 'Dups' : 'التكرار';
+  static String get navVisualSimilarityFull =>
+      isEnglish ? 'Visual Match' : 'تشابه بصري';
+  static String get navVisualSimilarityShort => isEnglish ? 'Similar' : 'التشابه';
+  static String get navFolderDiffFull =>
+      isEnglish ? 'Folder Diff' : 'مقارنة مجلدين';
+  static String get navFolderDiffShort => isEnglish ? 'Folders' : 'المجلدات';
+  static String get navSpaceAnalyzerFull =>
+      isEnglish ? 'Space Lens' : 'محلل المساحة';
+  static String get navSpaceAnalyzerShort => isEnglish ? 'Space' : 'المساحة';
   static String get navSettings => isEnglish ? 'Settings' : 'الإعدادات';
   static String get backLabel => isEnglish ? 'Back' : 'رجوع';
   static String get openTool => isEnglish ? 'Open' : 'فتح';
@@ -98,6 +122,30 @@ abstract final class AppStrings {
   static String get duplicatesDescription => isEnglish
       ? 'Scans folders to detect exact duplicate videos, images, and files using size and SHA-256.'
       : 'يفحص المجلدات لكشف الفيديوهات والصور والملفات المتكررة ومساحتها المهدورة.';
+  static String get imageCompareDescription => isEnglish
+      ? 'Inspects two images with wipe slider, side-by-side view, diff heatmap, and pixel-level zoom.'
+      : 'مقارنة بصرية بين صورتين بالسحب والتكبير وخريطة الفروقات قبل وبعد الضغط.';
+  static String get losslessTrimDescription => isEnglish
+      ? 'Cuts video clips cleanly without re-encoding using FFmpeg stream copy and frame previews.'
+      : 'قص الفيديو فوراً بدون إعادة ترميز مع معاينة الإطارات وبأعلى سرعة.';
+  static String get metadataCleanerDescription => isEnglish
+      ? 'Inspects EXIF, GPS, camera, and stream metadata tags and strips private tags losslessly.'
+      : 'يفحص بيانات EXIF والموقع GPS والكاميرا ويمسحها لحماية الخصوصية.';
+  static String get mediaHealthDescription => isEnglish
+      ? 'Scans folders to detect corrupted, truncated, or extension-mismatched media files.'
+      : 'يفحص مجلدات الفيديو والصور لاكتشاف الملفات التالفة أو المقطوعة أو الخاطئة.';
+  static String get batchRenameDescription => isEnglish
+      ? 'Renames files in bulk using templates, resolution tags, Arabic normalization, and one-click undo.'
+      : 'يعيد تسمية عشرات الملفات بالجملة مع قواعد ذكية وتوحيد عربي وتراجع.';
+  static String get visualSimilarityDescription => isEnglish
+      ? 'Finds visually similar images and videos across resolutions and formats via dHash fingerprints.'
+      : 'يكشف الصور والفيديوهات المتشابهة بصرياً حتى لو اختلفت الدقة أو الصيغة.';
+  static String get folderDiffDescription => isEnglish
+      ? 'Compares two folders cleanly to highlight missing, modified, or renamed-identical files.'
+      : 'يقارن مجلدين لإظهار الناقص والمعدل والمتطابق حتى عند اختلاف الأسماء.';
+  static String get spaceAnalyzerDescription => isEnglish
+      ? 'Breaks down folder sizes, file types, and largest media files for fast cleanup.'
+      : 'يحلل أين تذهب المساحة ويرتب أكبر المجلدات والفيديوهات لتنظيف أسرع.';
 
   // Web privacy notice
   static String get webPrivacyNotice => isEnglish

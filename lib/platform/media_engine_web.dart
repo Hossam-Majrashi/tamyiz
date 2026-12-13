@@ -9,12 +9,20 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:web/web.dart' as web;
 
+import '../features/batch_rename/models/batch_rename_models.dart';
 import '../features/compare/models/compare_models.dart';
 import '../features/cover_editor/models/cover_editor_models.dart';
 import '../features/deep_search/models/deep_search_models.dart';
 import '../features/dual_player/models/dual_player_models.dart';
 import '../features/duplicates/models/duplicates_models.dart';
+import '../features/folder_diff/models/folder_diff_models.dart';
+import '../features/image_compare/models/image_compare_models.dart';
 import '../features/laqtat/models/laqtat_models.dart';
+import '../features/lossless_trim/models/lossless_trim_models.dart';
+import '../features/media_health/models/media_health_models.dart';
+import '../features/metadata_cleaner/models/metadata_cleaner_models.dart';
+import '../features/space_analyzer/models/space_analyzer_models.dart';
+import '../features/visual_similarity/models/visual_similarity_models.dart';
 import 'media_engine.dart';
 
 MediaEngine createPlatformMediaEngine() => WebMediaEngine();
@@ -1487,6 +1495,527 @@ class WebMediaEngine implements MediaEngine {
   @override
   Future<void> deleteDuplicateFile(String fullPath) async {
     throw UnsupportedError('Browser sandbox does not allow direct deletion');
+  }
+
+  @override
+  Future<PickedMediaFile?> pickAnyFileForMetadata() async {
+    final file = await FilePicker.pickFile(type: FileType.any);
+    if (file == null) return null;
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty) return null;
+    return PickedMediaFile(fileName: file.name, bytes: bytes);
+  }
+
+  @override
+  Future<ImageCompareData> compareTwoImages({
+    required PickedImageFile imageA,
+    required PickedImageFile imageB,
+  }) async {
+    Future<({Uint8List rgba, int w, int h, Uint8List png})> decode(
+      Uint8List raw,
+    ) async {
+      final codec = await ui.instantiateImageCodec(raw);
+      final frame = await codec.getNextFrame();
+      final w = frame.image.width;
+      final h = frame.image.height;
+      final rgbaBd = await frame.image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      );
+      final pngBd = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+      frame.image.dispose();
+      codec.dispose();
+      return (
+        rgba: rgbaBd!.buffer.asUint8List(),
+        w: w,
+        h: h,
+        png: pngBd!.buffer.asUint8List(),
+      );
+    }
+
+    double lapSharp(Uint8List rgba, int w, int h) {
+      if (w < 3 || h < 3) return 0;
+      double luma(int x, int y) {
+        final i = (y * w + x) * 4;
+        return 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2];
+      }
+
+      var sum = 0.0;
+      var sumSq = 0.0;
+      var n = 0;
+      final step = ((w * h) ~/ 50000).clamp(1, 4);
+      for (var y = 1; y < h - 1; y += step) {
+        for (var x = 1; x < w - 1; x += step) {
+          final l = luma(x - 1, y) +
+              luma(x + 1, y) +
+              luma(x, y - 1) +
+              luma(x, y + 1) -
+              4.0 * luma(x, y);
+          sum += l;
+          sumSq += l * l;
+          n++;
+        }
+      }
+      if (n == 0) return 0;
+      final m = sum / n;
+      return math.sqrt(math.max(0.0, (sumSq / n) - m * m));
+    }
+
+    final a = await decode(imageA.bytes);
+    final b = await decode(imageB.bytes);
+    final sa = lapSharp(a.rgba, a.w, a.h);
+    final sb = lapSharp(b.rgba, b.w, b.h);
+    final cw = math.min(a.w, b.w).clamp(1, 4096);
+    final ch = math.min(a.h, b.h).clamp(1, 4096);
+    final heat = Uint8List(cw * ch * 4);
+
+    var mse = 0.0;
+    var absSum = 0.0;
+    var sx = 0.0, sy = 0.0, sxx = 0.0, syy = 0.0, sxy = 0.0;
+    for (var y = 0; y < ch; y++) {
+      final ya = (y * a.h) ~/ ch;
+      final yb = (y * b.h) ~/ ch;
+      for (var x = 0; x < cw; x++) {
+        final xa = (x * a.w) ~/ cw;
+        final xb = (x * b.w) ~/ cw;
+        final ia = (ya * a.w + xa) * 4;
+        final ib = (yb * b.w + xb) * 4;
+        final dr = (a.rgba[ia] - b.rgba[ib]).abs().toDouble();
+        final dg = (a.rgba[ia + 1] - b.rgba[ib + 1]).abs().toDouble();
+        final db = (a.rgba[ia + 2] - b.rgba[ib + 2]).abs().toDouble();
+        mse += (dr * dr + dg * dg + db * db) / 3.0;
+        final md = (dr + dg + db) / 3.0;
+        absSum += md;
+        final la = 0.299 * a.rgba[ia] + 0.587 * a.rgba[ia + 1] + 0.114 * a.rgba[ia + 2];
+        final lb = 0.299 * b.rgba[ib] + 0.587 * b.rgba[ib + 1] + 0.114 * b.rgba[ib + 2];
+        sx += la;
+        sy += lb;
+        sxx += la * la;
+        syy += lb * lb;
+        sxy += la * lb;
+        final amp = (md * 4.5).clamp(0, 255).round();
+        final oh = (y * cw + x) * 4;
+        heat[oh] = amp;
+        heat[oh + 1] = amp > 128 ? 255 - amp : amp ~/ 2;
+        heat[oh + 2] = (255 - amp) ~/ 4;
+        heat[oh + 3] = 255;
+      }
+    }
+    final n = (cw * ch).toDouble();
+    final psnr = (mse / n) <= 0.0001
+        ? 99.0
+        : 10.0 * math.log((255.0 * 255.0) / (mse / n)) / math.ln10;
+    final mx = sx / n, my = sy / n;
+    final vx = math.max(0.0, sxx / n - mx * mx);
+    final vy = math.max(0.0, syy / n - my * my);
+    final cov = sxy / n - mx * my;
+    final c1 = math.pow(0.01 * 255.0, 2).toDouble();
+    final c2 = math.pow(0.03 * 255.0, 2).toDouble();
+    final ssim = (((2.0 * mx * my + c1) * (2.0 * cov + c2)) /
+            ((mx * mx + my * my + c1) * (vx + vy + c2)))
+        .clamp(0.0, 1.0);
+
+    final cHeat = Completer<ui.Image>();
+    ui.decodeImageFromPixels(heat, cw, ch, ui.PixelFormat.rgba8888, cHeat.complete);
+    final hi = await cHeat.future;
+    final hbd = await hi.toByteData(format: ui.ImageByteFormat.png);
+    hi.dispose();
+
+    return ImageCompareData(
+      nameA: imageA.fileName,
+      nameB: imageB.fileName,
+      widthA: a.w,
+      heightA: a.h,
+      widthB: b.w,
+      heightB: b.h,
+      sizeABytes: imageA.bytes.length,
+      sizeBBytes: imageB.bytes.length,
+      psnrDb: psnr,
+      ssimApprox: ssim,
+      sharpnessA: sa,
+      sharpnessB: sb,
+      meanPixelDiff: absSum / n,
+      pngA: a.png,
+      pngB: b.png,
+      heatmapPng: hbd!.buffer.asUint8List(),
+      summary: psnr >= 90
+          ? 'الصورتان متطابقتان بصرياً تقريباً'
+          : (sa >= sb
+              ? 'الصورة الأولى أعلى حدةً (PSNR ${psnr.toStringAsFixed(1)} dB)'
+              : 'الصورة الثانية أعلى حدةً (PSNR ${psnr.toStringAsFixed(1)} dB)'),
+    );
+  }
+
+  @override
+  Stream<LosslessTrimProgressEvent> startLosslessTrim({
+    required String jobId,
+    required PickedMediaFile video,
+    required int startMs,
+    required int endMs,
+  }) async* {
+    await ensureInitialized();
+    final bytes = video.bytes;
+    if (bytes == null) {
+      throw StateError('Missing video bytes on Web');
+    }
+    final controller = StreamController<LosslessTrimProgressEvent>();
+    unawaited(() async {
+      try {
+        final copy = Uint8List.fromList(bytes);
+        final payload = {
+          'type': 'losslessTrim',
+          'id': jobId,
+          'fileName': video.fileName,
+          'fileBytes': copy.buffer,
+          'startMs': startMs,
+          'endMs': endMs,
+        }.jsify() as JSObject;
+        final res = await _postAndWait(
+          jobId,
+          payload,
+          onProgress: (p) {
+            if (!controller.isClosed) {
+              controller.add(
+                LosslessTrimProgressEvent(
+                  progress: p,
+                  outputSizeBytes: 0,
+                  done: false,
+                ),
+              );
+            }
+          },
+        );
+        final ab = (res?.getProperty('bytes'.toJS) as JSArrayBuffer?);
+        final outBytes = ab != null ? ab.toDart.asUint8List() : Uint8List(0);
+        await saveExportedBytes(
+          suggestedFileName: 'trimmed_${video.fileName}',
+          bytes: outBytes,
+        );
+        if (!controller.isClosed) {
+          controller.add(
+            LosslessTrimProgressEvent(
+              progress: 1.0,
+              outputPath: 'trimmed_${video.fileName}',
+              outputBytes: outBytes,
+              outputSizeBytes: outBytes.length,
+              done: true,
+            ),
+          );
+        }
+      } catch (e) {
+        if (!controller.isClosed) {
+          controller.add(
+            LosslessTrimProgressEvent(
+              progress: 0,
+              outputSizeBytes: 0,
+              done: true,
+              error: e.toString(),
+            ),
+          );
+        }
+      } finally {
+        await controller.close();
+      }
+    }());
+    yield* controller.stream;
+  }
+
+  @override
+  Future<MetadataInspectData> inspectFileMetadata(PickedMediaFile file) async {
+    final bytes = file.bytes ?? Uint8List(0);
+    final tags = <MetadataTagEntry>[];
+    if (bytes.length > 4 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
+      var i = 2;
+      while (i + 4 <= bytes.length) {
+        if (bytes[i] != 0xFF) break;
+        final m = bytes[i + 1];
+        if (m == 0xDA || m == 0xD9) break;
+        if (m == 0x00 || (m >= 0xD0 && m <= 0xD8)) {
+          i += 2;
+          continue;
+        }
+        final segLen = (bytes[i + 2] << 8) | bytes[i + 3];
+        if (segLen < 2 || i + 2 + segLen > bytes.length) break;
+        if (m == 0xE1) {
+          tags.add(
+            MetadataTagEntry(
+              scope: 'EXIF APP1',
+              key: 'EXIF / XMP Metadata Block',
+              value: '${segLen - 2} bytes',
+              isSensitive: true,
+            ),
+          );
+        }
+        i += 2 + segLen;
+      }
+    }
+    try {
+      final info = await probeMedia(
+        fileName: file.fileName,
+        fileBytes: bytes,
+      );
+      if (info.title.isNotEmpty) {
+        tags.add(MetadataTagEntry(scope: 'Tag', key: 'Title', value: info.title, isSensitive: false));
+      }
+      if (info.artist.isNotEmpty) {
+        tags.add(MetadataTagEntry(scope: 'Tag', key: 'Artist', value: info.artist, isSensitive: true));
+      }
+      if (info.album.isNotEmpty) {
+        tags.add(MetadataTagEntry(scope: 'Tag', key: 'Album', value: info.album, isSensitive: false));
+      }
+    } catch (_) {}
+    final ext = file.fileName.contains('.') ? file.fileName.split('.').last.toLowerCase() : 'file';
+    return MetadataInspectData(
+      fileName: file.fileName,
+      formatName: ext,
+      sizeBytes: bytes.length,
+      sensitiveCount: tags.where((t) => t.isSensitive).length,
+      tags: tags,
+      cleanSupported: true,
+    );
+  }
+
+  @override
+  Future<MetadataCleanOutput> stripFileMetadata(PickedMediaFile file) async {
+    await ensureInitialized();
+    final bytes = file.bytes;
+    if (bytes == null) throw StateError('Missing file bytes');
+    final copy = Uint8List.fromList(bytes);
+    final callId = 'meta_${++_seq}';
+    final payload = {
+      'type': 'stripMetadata',
+      'id': callId,
+      'fileName': file.fileName,
+      'fileBytes': copy.buffer,
+    }.jsify() as JSObject;
+    final res = await _postAndWait(
+      callId,
+      payload,
+    );
+    final ab = (res?.getProperty('bytes'.toJS) as JSArrayBuffer?);
+    final out = ab != null ? ab.toDart.asUint8List() : Uint8List(0);
+    await saveExportedBytes(
+      suggestedFileName: 'clean_${file.fileName}',
+      bytes: out,
+    );
+    return MetadataCleanOutput(
+      outputSizeBytes: out.length,
+      outputPath: 'clean_${file.fileName}',
+      outputBytes: out,
+    );
+  }
+
+  @override
+  Stream<MediaHealthProgressEvent> scanMediaHealthDirectory({
+    required String jobId,
+    required String rootDir,
+  }) async* {
+    final files = _pickedWebFolders[rootDir] ?? const <web.File>[];
+    final items = <MediaHealthItemModel>[];
+    var healthy = 0, warn = 0, corrupt = 0;
+    for (var i = 0; i < files.length; i++) {
+      final f = files[i];
+      final ext = f.name.contains('.') ? f.name.split('.').last.toLowerCase() : '';
+      final rel = f.webkitRelativePath.isNotEmpty ? './${f.webkitRelativePath}' : './${f.name}';
+      final st = f.size == 0 ? MediaHealthStatus.corrupt : MediaHealthStatus.healthy;
+      if (st == MediaHealthStatus.healthy) {
+        healthy++;
+      } else {
+        corrupt++;
+      }
+      items.add(
+        MediaHealthItemModel(
+          name: f.name,
+          fullPath: rel,
+          parentDir: '/',
+          relativePath: rel,
+          detectedFormat: ext,
+          width: 0,
+          height: 0,
+          durationMs: 0,
+          status: st,
+          detail: f.size == 0 ? 'ملف فارغ (0 بايت)' : 'OK',
+        ),
+      );
+      if ((i + 1) % 20 == 0) {
+        yield MediaHealthProgressEvent(
+          scannedFiles: i + 1,
+          healthyCount: healthy,
+          warningCount: warn,
+          corruptCount: corrupt,
+          items: List.unmodifiable(items),
+          done: false,
+        );
+      }
+    }
+    yield MediaHealthProgressEvent(
+      scannedFiles: files.length,
+      healthyCount: healthy,
+      warningCount: warn,
+      corruptCount: corrupt,
+      items: items,
+      done: true,
+    );
+  }
+
+  @override
+  Future<List<BatchRenamePreviewEntry>> previewBatchRename({
+    required String rootDir,
+    required BatchRenameRule rule,
+  }) async {
+    final files = _pickedWebFolders[rootDir] ?? const <web.File>[];
+    final out = <BatchRenamePreviewEntry>[];
+    for (var i = 0; i < files.length; i++) {
+      final f = files[i];
+      final dot = f.name.lastIndexOf('.');
+      final stem = dot > 0 ? f.name.substring(0, dot) : f.name;
+      final ext = dot > 0 ? f.name.substring(dot + 1) : '';
+      final nStr = (rule.startIndex + i).toString().padLeft(3, '0');
+      var base = rule.pattern.trim().isEmpty
+          ? stem
+          : rule.pattern
+              .replaceAll('{name}', stem)
+              .replaceAll('{n}', nStr)
+              .replaceAll('{ext}', ext)
+              .replaceAll('_{res}', '')
+              .replaceAll('{res}', '');
+      if (rule.findText.isNotEmpty) {
+        base = base.replaceAll(rule.findText, rule.replaceText);
+      }
+      base = '${rule.prefix}$base${rule.suffix}';
+      if (rule.replaceSpaces) base = base.replaceAll(' ', '_');
+      if (rule.lowercase) base = base.toLowerCase();
+      final newName = ext.isEmpty ? base : '$base.$ext';
+      out.add(
+        BatchRenamePreviewEntry(
+          oldName: f.name,
+          newName: newName,
+          oldPath: './${f.name}',
+          newPath: './$newName',
+          parentDir: '/',
+          resolutionTag: '',
+          changed: newName != f.name,
+          collision: false,
+        ),
+      );
+    }
+    return out;
+  }
+
+  @override
+  Future<BatchRenameResult> applyBatchRename(
+    List<BatchRenamePreviewEntry> items,
+  ) async {
+    throw UnsupportedError('Browser sandbox cannot rename local disk files');
+  }
+
+  @override
+  Future<int> undoBatchRename(List<String> appliedPairs) async => 0;
+
+  @override
+  Stream<VisualSimilarityProgressEvent> scanVisualSimilarity({
+    required String jobId,
+    required String rootDir,
+    int maxHammingBits = 8,
+  }) async* {
+    final files = _pickedWebFolders[rootDir] ?? const <web.File>[];
+    yield VisualSimilarityProgressEvent(
+      scannedFiles: files.length,
+      hashedFiles: 0,
+      groups: const [],
+      done: true,
+    );
+  }
+
+  @override
+  Stream<FolderDiffProgressEvent> compareTwoFolders({
+    required String jobId,
+    required String dirA,
+    required String dirB,
+  }) async* {
+    final fa = _pickedWebFolders[dirA] ?? const <web.File>[];
+    final fb = _pickedWebFolders[dirB] ?? const <web.File>[];
+    String relPath(web.File f) {
+      final r = f.webkitRelativePath;
+      if (!r.contains('/')) return f.name;
+      return r.substring(r.indexOf('/') + 1);
+    }
+    final mapA = {for (final f in fa) relPath(f): f};
+    final mapB = {for (final f in fb) relPath(f): f};
+    final entries = <FolderDiffItemModel>[];
+    var onlyA = 0, onlyB = 0, diff = 0, identical = 0;
+
+    for (final e in mapA.entries) {
+      final other = mapB[e.key];
+      if (other == null) {
+        onlyA++;
+        entries.add(FolderDiffItemModel(status: FolderDiffStatus.onlyInA, relativePath: e.key, otherRelativePath: '', fullPathA: './${e.key}', parentDirA: '/', fullPathB: '', parentDirB: '', sizeA: e.value.size, sizeB: 0));
+      } else if (other.size != e.value.size) {
+        diff++;
+        entries.add(FolderDiffItemModel(status: FolderDiffStatus.different, relativePath: e.key, otherRelativePath: e.key, fullPathA: './${e.key}', parentDirA: '/', fullPathB: './${e.key}', parentDirB: '/', sizeA: e.value.size, sizeB: other.size));
+      } else {
+        identical++;
+        entries.add(FolderDiffItemModel(status: FolderDiffStatus.identical, relativePath: e.key, otherRelativePath: e.key, fullPathA: './${e.key}', parentDirA: '/', fullPathB: './${e.key}', parentDirB: '/', sizeA: e.value.size, sizeB: other.size));
+      }
+    }
+    for (final e in mapB.entries) {
+      if (!mapA.containsKey(e.key)) {
+        onlyB++;
+        entries.add(FolderDiffItemModel(status: FolderDiffStatus.onlyInB, relativePath: e.key, otherRelativePath: '', fullPathA: '', parentDirA: '', fullPathB: './${e.key}', parentDirB: '/', sizeA: 0, sizeB: e.value.size));
+      }
+    }
+    yield FolderDiffProgressEvent(
+      scannedA: fa.length,
+      scannedB: fb.length,
+      onlyInACount: onlyA,
+      onlyInBCount: onlyB,
+      differentCount: diff,
+      identicalCount: identical,
+      movedCount: 0,
+      entries: entries,
+      done: true,
+    );
+  }
+
+  @override
+  Stream<SpaceAnalyzerProgressEvent> analyzeDirectorySpace({
+    required String jobId,
+    required String rootDir,
+  }) async* {
+    final files = _pickedWebFolders[rootDir] ?? const <web.File>[];
+    var total = 0, vid = 0, img = 0, aud = 0, doc = 0, other = 0;
+    final list = <SpaceFileItemModel>[];
+    for (final f in files) {
+      final sz = f.size;
+      total += sz;
+      final dc = _classifyWebDupCategory(f.name);
+      final cat = switch (dc) {
+        DuplicateCategory.video => SpaceCategory.video,
+        DuplicateCategory.image => SpaceCategory.image,
+        DuplicateCategory.file => SpaceCategory.other,
+      };
+      if (cat == SpaceCategory.video) {
+        vid += sz;
+      } else if (cat == SpaceCategory.image) {
+        img += sz;
+      } else {
+        other += sz;
+      }
+      final rel = f.webkitRelativePath.isNotEmpty ? './${f.webkitRelativePath}' : './${f.name}';
+      list.add(SpaceFileItemModel(name: f.name, fullPath: rel, parentDir: '/', relativePath: rel, category: cat, sizeBytes: sz, sharePct: 0));
+    }
+    list.sort((a, b) => b.sizeBytes.compareTo(a.sizeBytes));
+    yield SpaceAnalyzerProgressEvent(
+      scannedFiles: files.length,
+      totalBytes: total,
+      videoBytes: vid,
+      imageBytes: img,
+      audioBytes: aud,
+      docBytes: doc,
+      otherBytes: other,
+      folders: const [],
+      largestFiles: list.take(50).toList(),
+      done: true,
+    );
   }
 }
 

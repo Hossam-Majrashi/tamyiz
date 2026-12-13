@@ -261,6 +261,10 @@ class _FakeCompareEngine implements MediaEngine {
   Future<void> cancelJob(String jobId) async {
     cancelCalled = true;
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
