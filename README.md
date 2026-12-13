@@ -7,6 +7,8 @@
   <p>
     <strong>Privacy-first local media &amp; file studio uniting 14 tools (Video Quality Compare, Dual Sync Player, Image Compare, Laqtat, Lossless Trim, Cover Editor, Privacy Metadata Cleaner, Media Health, Deep Search, Smart Batch Rename, Duplicates Finder, Visual Similarity, Folder Diff, and Space Lens).</strong>
   </p>
+  <br />
+  <img src="assets/screenshots/home-desktop.png" alt="tamyiz Desktop Home" width="880" />
 </div>
 
 ---
@@ -44,6 +46,23 @@
 - **Android** (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` بمحاذاة صفحات 16KB)
 - **Windows** & **macOS** & **iOS**
 - **Web** (`WebAssembly` / `Web Worker`)
+
+### لقطات من التطبيق
+
+<table>
+  <tr>
+    <td align="center"><b>مقارنة الجودة والمعاينة البصرية</b><br /><img src="assets/screenshots/compare-desktop.png" alt="Quality Compare" width="430" /></td>
+    <td align="center"><b>تشغيل فيديوهين متزامن (50/50)</b><br /><img src="assets/screenshots/dual-player.png" alt="Dual Sync Player" width="430" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>البحث الشامل وتوحيد الحروف العربية</b><br /><img src="assets/screenshots/deep-search.png" alt="Deep Search" width="430" /></td>
+    <td align="center"><b>كشف التكرار وحساب المساحة المهدرة</b><br /><img src="assets/screenshots/duplicates.png" alt="Duplicates Finder" width="430" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>محلل المساحة والملفات الضخمة</b><br /><img src="assets/screenshots/space-analyzer.png" alt="Space Analyzer" width="430" /></td>
+    <td align="center"><b>واجهة الجوال المتجاوبة (RTL)</b><br /><img src="assets/screenshots/home-mobile.png" alt="Mobile UI" width="210" /></td>
+  </tr>
+</table>
 
 ### التطوير والبناء وتوليد حزم لينكس
 
@@ -103,6 +122,23 @@ flutter build apk --debug
 - **Android** (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`, 16KB ELF page-aligned)
 - **Windows**, **macOS**, **iOS**
 - **Web** (`WebAssembly` / `Web Worker`)
+
+### Screenshots
+
+<table>
+  <tr>
+    <td align="center"><b>Video Quality Compare &amp; Wipe Inspector</b><br /><img src="assets/screenshots/compare-desktop.png" alt="Quality Compare" width="430" /></td>
+    <td align="center"><b>Dual Sync Video Player (50/50 Split)</b><br /><img src="assets/screenshots/dual-player.png" alt="Dual Sync Player" width="430" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Deep Search (Arabic Normalization)</b><br /><img src="assets/screenshots/deep-search.png" alt="Deep Search" width="430" /></td>
+    <td align="center"><b>Duplicates Finder (SHA-256)</b><br /><img src="assets/screenshots/duplicates.png" alt="Duplicates Finder" width="430" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Space Analyzer &amp; Largest Files</b><br /><img src="assets/screenshots/space-analyzer.png" alt="Space Analyzer" width="430" /></td>
+    <td align="center"><b>Responsive Mobile Shell</b><br /><img src="assets/screenshots/home-mobile.png" alt="Mobile UI" width="210" /></td>
+  </tr>
+</table>
 
 ### Development & Linux Packaging
 
